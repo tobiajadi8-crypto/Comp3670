@@ -109,7 +109,9 @@ public class HttpResponse {
             head.append("Transfer-Encoding: chunked\r\n");
         } else if (contentLength >= 0) {
             head.append("Content-Length: ").append(contentLength).append("\r\n");
-        } else if (body == null) {
+        } else if (body == null && status != 304 && status != 204) {
+            // 304 and 204 never have a body; "Content-Length: 0" on a 304 would wrongly
+            // tell the browser the cached file is empty (RFC 9110 8.6)
             head.append("Content-Length: 0\r\n");
         }
         head.append("Connection: ").append(keepAlive ? "keep-alive" : "close").append("\r\n");

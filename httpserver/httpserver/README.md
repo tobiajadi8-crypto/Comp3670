@@ -35,6 +35,29 @@ Recreate it with `ln -s /etc www/escape_link` if your zip tool drops it (Windows
 | `StaticFileHandler` | GET/HEAD/OPTIONS, MIME types, directory index/listing, path traversal defence |
 | `MimeTypes` | extension → Content-Type |
 | `RequestHandler` | interface so features can wrap the file handler |
+| `CachingHandler` | caching layer around `StaticFileHandler`: ETag/Last-Modified/Cache-Control, 304s, gzip, `/__cache_stats` |
+| `FileCache` / `CachedFile` | in-memory LRU file cache with a byte limit, invalidated when a file changes; hit/miss counters |
+| `CacheConfig` | caching settings from `server.properties` |
+
+## Caching (Person 4)
+Config keys in `server.properties`:
+
+| key | default | meaning |
+|---|---|---|
+| `cache_enabled` | true | in-memory LRU cache on/off (for the cache on vs. off experiment) |
+| `cache_max_bytes` | 52428800 | total memory the cache may use |
+| `cache_max_entry_bytes` | 2097152 | bigger files (videos) are streamed, never cached (they still get ETag/304) |
+| `cache_max_age_seconds` | 60 | `Cache-Control: max-age`; 0 sends `no-cache`, so the browser revalidates every time and you see 304s |
+| `conditional_enabled` | true | 304 Not Modified support |
+| `gzip_enabled` | true | gzip text files (over 256 bytes) when the client sends `Accept-Encoding: gzip` |
+
+**Stats for performance tests:** `curl localhost:8080/__cache_stats` shows hits, misses, hit rate, evictions.
+`curl "localhost:8080/__cache_stats?reset"` zeroes the counters before a test run. Final stats are printed on Ctrl+C.
+
+**Tests:** `bash tests/cache_tests.sh` (server running) and
+`javac -d out src/server/*.java tests/FileCacheTest.java && java -cp out server.FileCacheTest` (LRU + threads, no server needed).
+
+**Range requests:** requests with a `Range` header skip the cache and go to the normal handler, so 206 support can be added there.
 
 ## Hooks for the rest of the team
 - **Persistent connections:** `ConnectionHandler.shouldKeepAlive()` currently returns `false`.

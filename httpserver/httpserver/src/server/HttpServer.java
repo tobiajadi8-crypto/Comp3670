@@ -88,7 +88,19 @@ public class HttpServer {
             return;
         }
 
-        RequestHandler handler = new StaticFileHandler(config);
+        CacheConfig cacheConfig;
+        try {
+            cacheConfig = CacheConfig.load(Paths.get(configPath));
+        } catch (IOException e) {
+            System.err.println("Could not load cache settings: " + e.getMessage());
+            System.exit(1);
+            return;
+        }
+        System.out.println("[cache] " + cacheConfig);
+        // Caching layer wraps the static file handler (see CachingHandler)
+        CachingHandler handler = new CachingHandler(new StaticFileHandler(config), cacheConfig);
+        Runtime.getRuntime().addShutdownHook(new Thread(() ->
+                System.out.print("[cache] final stats:\n" + handler.getCache().statsText())));
         // Simple default: one new thread per connection.
         // (Swap for Executors.newFixedThreadPool(n) for a bounded pool.)
         ExecutorService executor = Executors.newCachedThreadPool();
