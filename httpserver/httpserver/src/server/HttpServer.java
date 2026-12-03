@@ -1,25 +1,21 @@
 package server;
 
 import java.io.IOException;
+import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.SocketException;
 import java.nio.file.Paths;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.TimeUnit;
 
 /**
- * Entry point. Opens a ServerSocket and runs the accept loop:
- *
- *   while running:
- *       client = serverSocket.accept()        // blocks until someone connects
- *       executor.submit(new ConnectionHandler(client, handler))
- *
- * The main thread does nothing but accept, so a new client can connect while
- * others are still being served. The ExecutorService decides how connections
- * map to threads (one per connection, a fixed pool, virtual threads...), which
- * keeps the threading choice separate from the networking code.
+ * Entry point. Opens a ServerSocket and hands each accepted connection to the
+ * ExecutorService (see ConnectionExecutors).
  *
  * Usage: java -cp out server.HttpServer [path/to/server.properties]
  */
@@ -30,6 +26,8 @@ public class HttpServer {
     private final ExecutorService executor;
     private volatile boolean running = true;
     private ServerSocket serverSocket;
+    /** Open connections, so stop() can close idle ones and wait for busy ones. */
+    private final Set<ConnectionHandler> liveConnections = ConcurrentHashMap.newKeySet();
 
     public HttpServer(ServerConfig config, RequestHandler handler, ExecutorService executor) {
         this.config = config;
@@ -44,6 +42,13 @@ public class HttpServer {
         serverSocket.bind(new InetSocketAddress(config.getPort()), 128); // 128 = backlog of pending connections
 
         System.out.println("Serving " + config.getDocumentRoot() + " on http://localhost:" + config.getPort());
+        System.out.println("Threading: " + config.getThreadingModel()
+                + (config.getThreadingModel().equals("pool")
+                    ? " (" + config.getThreadPoolSize() + " workers, queue " + config.getQueueSize() + ")" : "")
+                + ", keep-alive: " + (config.isKeepAliveEnabled()
+                    ? "on (timeout " + config.getKeepAliveTimeoutMs() + " ms, max "
+                      + config.getKeepAliveMaxRequests() + " requests)"
+                    : "off"));
 
         while (running) {
             Socket client;
@@ -56,25 +61,66 @@ public class HttpServer {
                 System.err.println("[error] accept failed: " + e.getMessage());
                 continue;
             }
+            Metrics.totalConnections.incrementAndGet();
+            ConnectionHandler conn = new ConnectionHandler(client, handler, config, liveConnections);
+            conn.register();
             try {
-                executor.submit(new ConnectionHandler(client, handler));
-            } catch (RuntimeException e) {
-                // e.g. executor rejected the task because it's overloaded
-                System.err.println("[error] could not dispatch connection: " + e);
-                client.close();
+                executor.execute(conn);
+            } catch (RejectedExecutionException e) {
+                // Every worker is busy and the queue is full (or we're shutting down).
+                conn.unregister();
+                Metrics.rejectedConnections.incrementAndGet();
+                rejectOverloaded(client);
             }
         }
     }
 
+    /** Sends 503 + Retry-After to a client the executor couldn't take, then closes it. */
+    private static void rejectOverloaded(Socket client) {
+        try (Socket s = client) {
+            s.setSoTimeout(1000);
+            OutputStream out = s.getOutputStream();
+            HttpResponse.error(503, "Server is busy, please retry shortly")
+                    .header("Retry-After", "1")
+                    .writeTo(out, "HTTP/1.1", false, false);
+            out.flush();
+        } catch (IOException ignored) {
+        }
+    }
+
+    /** Graceful shutdown on Ctrl+C: finish in-flight requests, then close everything. */
     public void stop() {
+        if (!running) {
+            return;
+        }
         running = false;
+        System.out.println("[shutdown] stopping: no new connections, finishing "
+                + liveConnections.size() + " open connection(s)...");
         try {
             if (serverSocket != null) {
                 serverSocket.close();
             }
         } catch (IOException ignored) {
         }
-        executor.shutdown();
+        executor.shutdown(); // queued connections still run, but no new ones are accepted
+        for (ConnectionHandler c : liveConnections) {
+            c.beginShutdown();
+        }
+        try {
+            if (!executor.awaitTermination(config.getShutdownGraceMs(), TimeUnit.MILLISECONDS)) {
+                System.out.println("[shutdown] grace period over, closing "
+                        + liveConnections.size() + " connection(s) by force");
+                for (ConnectionHandler c : liveConnections) {
+                    c.forceClose();
+                }
+                executor.shutdownNow();
+                executor.awaitTermination(1, TimeUnit.SECONDS);
+            }
+        } catch (InterruptedException e) {
+            executor.shutdownNow();
+            Thread.currentThread().interrupt();
+        }
+        System.out.println("[shutdown] done. " + Metrics.snapshot());
     }
 
     public static void main(String[] args) {
@@ -101,9 +147,7 @@ public class HttpServer {
         CachingHandler handler = new CachingHandler(new StaticFileHandler(config), cacheConfig);
         Runtime.getRuntime().addShutdownHook(new Thread(() ->
                 System.out.print("[cache] final stats:\n" + handler.getCache().statsText())));
-        // Simple default: one new thread per connection.
-        // (Swap for Executors.newFixedThreadPool(n) for a bounded pool.)
-        ExecutorService executor = Executors.newCachedThreadPool();
+        ExecutorService executor = ConnectionExecutors.create(config);
 
         HttpServer server = new HttpServer(config, handler, executor);
         Runtime.getRuntime().addShutdownHook(new Thread(server::stop)); // Ctrl+C shuts down cleanly
