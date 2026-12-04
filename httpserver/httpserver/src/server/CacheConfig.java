@@ -34,8 +34,6 @@ public class CacheConfig {
         this.conditionalEnabled = conditionalEnabled;
         this.gzipEnabled = gzipEnabled;
     }
-
-    /** Defaults used when a key is missing from the file. */
     public static CacheConfig defaults() {
         return new CacheConfig(true, 50L * 1024 * 1024, 2L * 1024 * 1024, 60, true, true);
     }

@@ -11,31 +11,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Locale;
 
-/**
- * Caching layer. Wraps StaticFileHandler (decorator pattern), so the parser and
- * file-serving code don't change:
- *
- *     RequestHandler h = new CachingHandler(new StaticFileHandler(config), cacheConfig);
- *
- * For a GET/HEAD of a regular file it does three things:
- *
- *  1. HTTP conditional caching (saves bandwidth):
- *     Every 200 response carries Last-Modified, ETag and Cache-Control.
- *     The browser stores the file and next time sends If-None-Match / If-Modified-Since.
- *     If the file hasn't changed we answer "304 Not Modified" with NO body.
- *
- *  2. Server-side cache (saves disk reads / time):
- *     Small files are served from FileCache (in-memory LRU) instead of disk.
- *     Big files (videos) are streamed by StaticFileHandler, but still get ETag + 304.
- *
- *  3. gzip: if the client sends "Accept-Encoding: gzip" and the file is text,
- *     we send the pre-compressed copy with "Content-Encoding: gzip".
- *
- * Everything else (POST, OPTIONS, directories without index, 403/404, Range
- * requests) goes straight to the wrapped handler.
- *
- * GET /__cache_stats shows hit/miss numbers (add ?reset to zero them between test runs).
- */
+/** Caches files and handles conditional requests and gzip responses. */
 public class CachingHandler implements RequestHandler {
 
     public static final String STATS_PATH = "/__cache_stats";
@@ -81,15 +57,11 @@ public class CachingHandler implements RequestHandler {
             boolean useGzip = config.gzipEnabled && acceptsGzip(req) && FileCache.isCompressible(mime)
                     && size <= config.maxEntryBytes;
             String sentEtag = useGzip ? gzipEtag(etag) : etag;
-
-            // ---- 1. Conditional request -> 304 ------------------------------------
             if (config.conditionalEnabled && notModified(req, etag, lastModified)) {
                 HttpResponse res = new HttpResponse(304);
                 addCacheHeaders(res, sentEtag, lastModified, useGzip);
                 return res;
             }
-
-            // ---- 2a. Big file: stream from disk, just add our headers ------------
             if (size > config.maxEntryBytes) {
                 HttpResponse res = files.handle(req);
                 if (res.getStatus() == 200) {
@@ -97,8 +69,6 @@ public class CachingHandler implements RequestHandler {
                 }
                 return res;
             }
-
-            // ---- 2b. Small file: serve from the in-memory cache --------------------
             CachedFile cf = cache.get(file);
             HttpResponse res = new HttpResponse(200);
             if (useGzip && cf.gzipData() != null) {
@@ -134,7 +104,12 @@ public class CachingHandler implements RequestHandler {
             if (!urlPath.endsWith("/")) {
                 return null; // needs the 301 redirect
             }
-            p = p.resolve("index.html");
+            try {
+                p = files.resolveSafely(urlPath + "index.html");
+            } catch (SecurityException e) {
+                return null;
+            }
+            if (p == null) return null;
         }
         return Files.isRegularFile(p) && Files.isReadable(p) ? p : null;
     }
