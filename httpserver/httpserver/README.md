@@ -69,3 +69,30 @@ Config keys in `server.properties`:
 - **Caching:** write `class CachingHandler implements RequestHandler` that wraps
   `StaticFileHandler`. Responses already carry `Last-Modified` (useful for 304 / If-Modified-Since).
 - **Performance testing:** every request is logged with its server-side time in ms.
+
+## Website and API
+`www/` now holds a small car-service website so the server has a realistic workload
+(about 25 files per page, images, two videos, an MP3, and form submissions).
+
+The front end (HTML layout, `css/global.css`, `js/main.js`, images) is reused from
+**AutoCare Pro**, a portfolio project by Chinwike Nwokeabia. Its PHP backend was replaced
+by `ApiHandler.java`, so the whole site runs on our server with no PHP.
+
+| Endpoint | Method | Result |
+|---|---|---|
+| `/api/services` | GET | 200, JSON list of services (fills the booking form) |
+| `/api/bookings` | POST (form-urlencoded) | 201 + `Location` + tracking code; 400 missing field; 415 wrong body type |
+| `/api/track?code=AC100001` | GET | 200 booking, 404 unknown code, 400 no code |
+| `/api/stats` | GET | number of bookings |
+
+Other methods get 405 with an `Allow` header; unknown `/api/...` paths get a JSON 404.
+API responses are `Cache-Control: no-store` and never go through `CachingHandler`.
+
+Bookings are kept in memory in a `ConcurrentHashMap` (they reset when the server restarts).
+Sample data comes from `data/services.tsv` and `data/bookings_seed.tsv`, which live outside
+`www/` so they can't be downloaded. Run the server from this folder so `./data` is found.
+
+Pages: `/` home, `/services.html`, `/about.html` (video), `/book.html` (book + track).
+Try tracking code `AC100001`.
+The original test files (`css/style.css`, `js/app.js`, `img/logo.png`, `media/big.mp4`, `docs/`,
+`.env`, `escape_link`) are still there for `tests/run_tests.sh` and `tests/cache_tests.sh`.

@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="default">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="About AutoCare Pro — Windsor's trusted car service shop since 2018. Meet our certified mechanics and learn about our values.">
+    <meta name="keywords" content="auto repair shop Windsor, certified mechanics, car service Windsor Ontario, about AutoCare Pro">
+    <meta property="og:title" content="About AutoCare Pro — Windsor's Trusted Mechanic">
+    <meta property="og:description" content="Professional car service since 2018. Meet our team of certified mechanics.">
+    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+    <title>About Us — AutoCare Pro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/global.css">
+    <style>
+        /* Hero image with overlay text */
+        .about-hero {
+            position: relative;
+            height: 340px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        .about-hero img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.45;
+        }
+        .about-hero-content {
+            position: relative;
+            z-index: 1;
+            color: white;
+        }
+        /* Team card hover */
+        .team-card:hover .team-icon {
+            transform: scale(1.1);
+            transition: transform 0.2s;
+        }
+        /* Value cards */
+        .value-card {
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .value-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.10);
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── Navigation ── -->
+<nav class="main-nav" role="navigation" aria-label="Main navigation">
+    <div class="nav-inner">
+        <a href="/index.html" class="nav-logo">AutoCare<span>Pro</span></a>
+        <div class="nav-links" id="navLinks">
+            <a href="/index.html"         class="nav-link">Home</a>
+            <a href="/services.html"         class="nav-link">Services</a>
+            <a href="/about.html"            class="nav-link active">About</a>
+            
+            
+        </div>
+        <div class="flex-gap">
+            <div class="theme-switcher">
+                <button class="theme-trigger" title="Change theme" aria-label="Change theme"></button>
+                <div class="theme-palette">
+                    <button class="theme-btn" data-theme="default"><span class="swatch"></span><span class="swatch-label">Default</span></button>
+                    <button class="theme-btn" data-theme="dark"><span class="swatch"></span><span class="swatch-label">Dark</span></button>
+                    <button class="theme-btn" data-theme="spring"><span class="swatch"></span><span class="swatch-label">Spring</span></button>
+                    <button class="theme-btn" data-theme="summer"><span class="swatch"></span><span class="swatch-label">Summer</span></button>
+                    <button class="theme-btn" data-theme="fall"><span class="swatch"></span><span class="swatch-label">Fall</span></button>
+                    <button class="theme-btn" data-theme="winter"><span class="swatch"></span><span class="swatch-label">Winter</span></button>
+                </div>
+            </div>
+            <a href="/book.html" class="btn btn-primary">Book Now</a>
+        </div>
+        <div class="nav-hamburger" id="navHamburger" aria-label="Open menu"><span></span><span></span><span></span></div>
+    </div>
+</nav>
+
+<!-- ── Hero with image ── -->
+<div class="about-hero" style="background:#1a1a1a;">
+    <img src="/images/hero-garage.jpg" alt="AutoCare Pro garage interior">
+    <div class="about-hero-content">
+        <h1 style="color:white;margin-bottom:8px;">About AutoCare Pro</h1>
+        <p style="color:rgba(255,255,255,0.8);">Windsor's trusted car service centre since 2018</p>
+    </div>
+</div>
+
+<div class="container" style="padding-top:56px;padding-bottom:64px;">
+
+    <!-- ── BUSINESS CASE DESCRIPTION ──── -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;margin-bottom:72px;">
+        <div>
+            <h2 style="margin-bottom:20px;">Who We Are</h2>
+
+            <!-- BUSINESS CASE PARAGRAPH — Required by grading scheme -->
+            <p style="font-size:1rem;line-height:1.85;margin-bottom:18px;">
+                AutoCare Pro is a full-service automotive maintenance and repair centre based in Windsor, Ontario.
+                We specialize in providing high-quality, transparent, and affordable car care to individuals,
+                families, and small businesses across the Windsor-Essex region. Our catalogue covers
+                <strong>20 distinct services</strong> — from routine oil changes and tire rotations to complex
+                engine diagnostics, transmission service, and full vehicle inspections — each available with
+                multiple configuration options to suit your specific vehicle and budget.
+            </p>
+            <p style="font-size:1rem;line-height:1.85;margin-bottom:18px;">
+                Founded in 2018, AutoCare Pro was built around a single principle: customers deserve to
+                understand exactly what is being done to their vehicle and why. We provide written estimates
+                before any work begins, real-time repair tracking through our online portal, and digital
+                service reports upon completion. Our team of certified mechanics receives ongoing training
+                on the latest vehicle technology, covering domestic and import makes alike.
+            </p>
+            <p style="font-size:1rem;line-height:1.85;">
+                This web application was developed to modernize the booking and tracking experience for our
+                customers. Customers can book appointments 24/7, choose from 20 services with customizable
+                options, receive an instant price estimate, and track their vehicle's repair status in real
+                time using a unique tracking code — all without needing to call the shop.
+            </p>
+        </div>
+
+        <!-- Shop exterior image -->
+        <div>
+            <img src="/images/shop-exterior.jpg" alt="AutoCare Pro shop exterior"
+                 style="width:100%;border-radius:var(--radius);box-shadow:var(--shadow-lg);">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;">
+                <img src="/images/shop-interior.jpg" alt="Shop interior service bays"
+                     style="width:100%;border-radius:var(--radius-sm);height:120px;object-fit:cover;">
+                <img src="/images/car-lift.jpg" alt="Vehicle on lift for service"
+                     style="width:100%;border-radius:var(--radius-sm);height:120px;object-fit:cover;">
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Stats ── -->
+    <div class="stats-grid stagger" style="margin-bottom:72px;">
+        <div class="stat-card">
+            <div><div class="stat-num">2018</div><div class="stat-label">Year Founded</div></div>
+        </div>
+        <div class="stat-card">
+            <div><div class="stat-num">5,000+</div><div class="stat-label">Cars Serviced</div></div>
+        </div>
+        <div class="stat-card">
+            <div><div class="stat-num">20+</div><div class="stat-label">Services Available</div></div>
+        </div>
+        <div class="stat-card">
+            <div><div class="stat-num">4.9★</div><div class="stat-label">Customer Rating</div></div>
+        </div>
+    </div>
+
+    <!-- ── Video Section (service-demo.mp4) ── -->
+    <div style="margin-bottom:72px;">
+        <h2 style="margin-bottom:8px;">A Quick Look at Us in Action</h2>
+        <p style="margin-bottom:28px;color:var(--text-muted);">See our team and facility up close.</p>
+
+        <!-- service-demo.mp4 video — full width, no sidebar -->
+        <div style="border-radius:var(--radius);overflow:hidden;background:#000;aspect-ratio:16/9;box-shadow:var(--shadow-lg);">
+            <video controls style="width:100%;height:100%;display:block;object-fit:cover;"
+                   poster="../images/shop-interior.jpg"
+                   preload="metadata">
+                <source src="/images/service-demo.mp4" type="video/mp4">
+                Your browser does not support HTML5 video.
+            </video>
+        </div>
+        <p style="font-size:12px;color:var(--text-muted);margin-top:8px;text-align:center;">
+            AutoCare Pro — Windsor, Ontario
+        </p>
+    </div>
+
+    <!-- ── Additional Video — About the Shop ── -->
+    <div style="margin-bottom:72px;">
+        <h2 style="margin-bottom:8px;">Behind the Scenes</h2>
+        <p style="color:var(--text-muted);margin-bottom:20px;">A closer look at who we are and how we work.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;">
+            <div style="border-radius:var(--radius);overflow:hidden;background:#000;box-shadow:var(--shadow);">
+                <video controls style="width:100%;display:block;object-fit:cover;"
+                       poster="../images/about-team.jpg"
+                       preload="metadata">
+                    <source src="/images/about-video.mp4" type="video/mp4">
+                    Your browser does not support HTML5 video.
+                </video>
+            </div>
+            <div style="display:flex;flex-direction:column;justify-content:center;gap:16px;">
+                <h3>Our Story</h3>
+                <p style="font-size:14px;line-height:1.8;">
+                    Since 2018, AutoCare Pro has been Windsor's go-to automotive service centre.
+                    This video gives you a behind-the-scenes look at our team, our facility,
+                    and the care that goes into every vehicle we service.
+                </p>
+                <p style="font-size:14px;line-height:1.8;">
+                    From oil changes to full engine diagnostics, every job gets the same
+                    level of attention and professionalism — no shortcuts, no surprises.
+                </p>
+                <a href="/book.html" class="btn btn-primary" style="align-self:flex-start;">
+                    Book a Service →
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Our Values ── -->
+    <div style="margin-bottom:72px;">
+        <h2 style="text-align:center;margin-bottom:8px;">Our Values</h2>
+        <p style="text-align:center;margin-bottom:36px;color:var(--text-muted);">What drives everything we do</p>
+        <div class="grid-3 stagger">
+            <div class="card value-card text-center">
+                <img src="/images/customer-happy.jpg" alt="Happy customer"
+                     style="width:100%;height:120px;object-fit:cover;border-radius:var(--radius-sm);margin-bottom:16px;">
+                <h3 style="margin-bottom:8px;">Honesty</h3>
+                <p style="font-size:14px;">We explain every repair clearly and provide written estimates before starting any work.</p>
+            </div>
+            <div class="card value-card text-center">
+                <img src="/images/diagnostic-tool.jpg" alt="Advanced diagnostic equipment"
+                     style="width:100%;height:120px;object-fit:cover;border-radius:var(--radius-sm);margin-bottom:16px;">
+                <h3 style="margin-bottom:8px;">Efficiency</h3>
+                <p style="font-size:14px;">Most services completed same-day. Online booking minimizes your wait time.</p>
+            </div>
+            <div class="card value-card text-center">
+                <img src="/images/about-team.jpg" alt="Our certified team"
+                     style="width:100%;height:120px;object-fit:cover;border-radius:var(--radius-sm);margin-bottom:16px;">
+                <h3 style="margin-bottom:8px;">Expertise</h3>
+                <p style="font-size:14px;">All mechanics are certified and receive ongoing training on the latest vehicle technology.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Team (dynamic from employees JSON) ── -->
+    <div style="margin-bottom:72px;">
+        <h2 style="text-align:center;margin-bottom:8px;">Meet Our Team</h2>
+        <p style="text-align:center;margin-bottom:36px;color:var(--text-muted);">The experts keeping Windsor moving</p>
+
+                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:20px;">
+                <div class="card team-card text-center" style="padding:20px;">
+            <!-- Team member image -->
+            <img src="/images/mechanic-1.jpg" alt="Mike Johnson"
+                 class="team-icon"
+                 style="width:80px;height:80px;border-radius:50%;object-fit:cover;
+                        margin:0 auto 14px;border:3px solid var(--border);display:block;
+                        transition:transform 0.2s;">
+            <div style="font-weight:700;margin-bottom:6px;">Mike Johnson</div>
+            <span class="badge badge-blue">
+                Mechanic            </span>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:8px;">
+                Since 2024            </div>
+        </div>
+                <div class="card team-card text-center" style="padding:20px;">
+            <!-- Team member image -->
+            <img src="/images/mechanic-2.jpg" alt="Sarah Williams"
+                 class="team-icon"
+                 style="width:80px;height:80px;border-radius:50%;object-fit:cover;
+                        margin:0 auto 14px;border:3px solid var(--border);display:block;
+                        transition:transform 0.2s;">
+            <div style="font-weight:700;margin-bottom:6px;">Sarah Williams</div>
+            <span class="badge badge-blue">
+                Mechanic            </span>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:8px;">
+                Since 2024            </div>
+        </div>
+                <div class="card team-card text-center" style="padding:20px;">
+            <!-- Team member image -->
+            <img src="/images/mechanic-3.jpg" alt="Tom Anderson"
+                 class="team-icon"
+                 style="width:80px;height:80px;border-radius:50%;object-fit:cover;
+                        margin:0 auto 14px;border:3px solid var(--border);display:block;
+                        transition:transform 0.2s;">
+            <div style="font-weight:700;margin-bottom:6px;">Tom Anderson</div>
+            <span class="badge badge-blue">
+                Mechanic            </span>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:8px;">
+                Since 2023            </div>
+        </div>
+                <div class="card team-card text-center" style="padding:20px;">
+            <!-- Team member image -->
+            <img src="/images/mechanic-4.jpg" alt="Danny Dobrick"
+                 class="team-icon"
+                 style="width:80px;height:80px;border-radius:50%;object-fit:cover;
+                        margin:0 auto 14px;border:3px solid var(--border);display:block;
+                        transition:transform 0.2s;">
+            <div style="font-weight:700;margin-bottom:6px;">Danny Dobrick</div>
+            <span class="badge badge-green">
+                Customer Service            </span>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:8px;">
+                Since 2024            </div>
+        </div>
+                <div class="card team-card text-center" style="padding:20px;">
+            <!-- Team member image -->
+            <img src="/images/mechanic-5.jpg" alt="Carlos Rivera"
+                 class="team-icon"
+                 style="width:80px;height:80px;border-radius:50%;object-fit:cover;
+                        margin:0 auto 14px;border:3px solid var(--border);display:block;
+                        transition:transform 0.2s;">
+            <div style="font-weight:700;margin-bottom:6px;">Carlos Rivera</div>
+            <span class="badge badge-blue">
+                Mechanic            </span>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:8px;">
+                Since 2023            </div>
+        </div>
+                </div>
+    </div>
+
+    <!-- ── Service Gallery (images for each main service category) ── -->
+    <div style="margin-bottom:72px;">
+        <h2 style="margin-bottom:8px;">Our Services at a Glance</h2>
+        <p style="margin-bottom:28px;color:var(--text-muted);">Professional equipment and techniques for every job</p>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;">
+                        <div style="position:relative;border-radius:var(--radius-sm);overflow:hidden;aspect-ratio:1;">
+                <img src="/images/service-oilchange.jpg" alt="Oil Change"
+                     style="width:100%;height:100%;object-fit:cover;">
+                <div style="position:absolute;bottom:0;left:0;right:0;
+                            background:linear-gradient(transparent,rgba(0,0,0,0.7));
+                            padding:20px 10px 8px;color:white;font-size:12px;font-weight:600;
+                            text-align:center;">
+                    Oil Change                </div>
+            </div>
+                        <div style="position:relative;border-radius:var(--radius-sm);overflow:hidden;aspect-ratio:1;">
+                <img src="/images/service-brakes.jpg" alt="Brake Service"
+                     style="width:100%;height:100%;object-fit:cover;">
+                <div style="position:absolute;bottom:0;left:0;right:0;
+                            background:linear-gradient(transparent,rgba(0,0,0,0.7));
+                            padding:20px 10px 8px;color:white;font-size:12px;font-weight:600;
+                            text-align:center;">
+                    Brake Service                </div>
+            </div>
+                        <div style="position:relative;border-radius:var(--radius-sm);overflow:hidden;aspect-ratio:1;">
+                <img src="/images/service-tires.jpg" alt="Tire Services"
+                     style="width:100%;height:100%;object-fit:cover;">
+                <div style="position:absolute;bottom:0;left:0;right:0;
+                            background:linear-gradient(transparent,rgba(0,0,0,0.7));
+                            padding:20px 10px 8px;color:white;font-size:12px;font-weight:600;
+                            text-align:center;">
+                    Tire Services                </div>
+            </div>
+                        <div style="position:relative;border-radius:var(--radius-sm);overflow:hidden;aspect-ratio:1;">
+                <img src="/images/service-engine.jpg" alt="Engine Work"
+                     style="width:100%;height:100%;object-fit:cover;">
+                <div style="position:absolute;bottom:0;left:0;right:0;
+                            background:linear-gradient(transparent,rgba(0,0,0,0.7));
+                            padding:20px 10px 8px;color:white;font-size:12px;font-weight:600;
+                            text-align:center;">
+                    Engine Work                </div>
+            </div>
+                        <div style="position:relative;border-radius:var(--radius-sm);overflow:hidden;aspect-ratio:1;">
+                <img src="/images/service-battery.jpg" alt="Battery"
+                     style="width:100%;height:100%;object-fit:cover;">
+                <div style="position:absolute;bottom:0;left:0;right:0;
+                            background:linear-gradient(transparent,rgba(0,0,0,0.7));
+                            padding:20px 10px 8px;color:white;font-size:12px;font-weight:600;
+                            text-align:center;">
+                    Battery                </div>
+            </div>
+                        <div style="position:relative;border-radius:var(--radius-sm);overflow:hidden;aspect-ratio:1;">
+                <img src="/images/service-alignment.jpg" alt="Alignment"
+                     style="width:100%;height:100%;object-fit:cover;">
+                <div style="position:absolute;bottom:0;left:0;right:0;
+                            background:linear-gradient(transparent,rgba(0,0,0,0.7));
+                            padding:20px 10px 8px;color:white;font-size:12px;font-weight:600;
+                            text-align:center;">
+                    Alignment                </div>
+            </div>
+                        <div style="position:relative;border-radius:var(--radius-sm);overflow:hidden;aspect-ratio:1;">
+                <img src="/images/service-ac.jpg" alt="AC Service"
+                     style="width:100%;height:100%;object-fit:cover;">
+                <div style="position:absolute;bottom:0;left:0;right:0;
+                            background:linear-gradient(transparent,rgba(0,0,0,0.7));
+                            padding:20px 10px 8px;color:white;font-size:12px;font-weight:600;
+                            text-align:center;">
+                    AC Service                </div>
+            </div>
+                        <div style="position:relative;border-radius:var(--radius-sm);overflow:hidden;aspect-ratio:1;">
+                <img src="/images/service-inspection.jpg" alt="Inspection"
+                     style="width:100%;height:100%;object-fit:cover;">
+                <div style="position:absolute;bottom:0;left:0;right:0;
+                            background:linear-gradient(transparent,rgba(0,0,0,0.7));
+                            padding:20px 10px 8px;color:white;font-size:12px;font-weight:600;
+                            text-align:center;">
+                    Inspection                </div>
+            </div>
+                    </div>
+    </div>
+
+    <!-- ── Interactive Map (OpenStreetMap — University of Windsor) ── -->
+    <div>
+        <h2 style="margin-bottom:8px;">Find Us</h2>
+        <p style="margin-bottom:20px;color:var(--text-muted);">Located near the University of Windsor campus</p>
+        <div style="border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow);">
+            <iframe
+                src="https://www.openstreetmap.org/export/embed.html?bbox=-83.0800%2C42.2900%2C-83.0500%2C42.3200&amp;layer=mapnik&amp;marker=42.3050%2C-83.0660"
+                width="100%" height="320" style="border:0;display:block;"
+                loading="lazy"
+                title="AutoCare Pro Location — Windsor Ontario">
+            </iframe>
+        </div>
+        <p style="font-size:13px;color:var(--text-muted);margin-top:10px;">
+            123 Auto Drive, Windsor, Ontario N9A 1A1 —
+            <a href="https://www.openstreetmap.org/?mlat=42.305&mlon=-83.066#map=15/42.305/-83.066"
+               target="_blank" rel="noopener" style="color:var(--accent2);">
+                Open in maps →
+            </a>
+        </p>
+    </div>
+</div>
+
+<footer class="main-footer" role="contentinfo">
+    <div class="container">
+        <div class="footer-grid">
+            <div>
+                <div class="footer-logo">AutoCare<span style="color:var(--accent2)">Pro</span></div>
+                <p style="font-size:14px;margin-top:8px;max-width:260px;">Professional car service &amp; repair. Keeping Windsor moving since 2018.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Services</h4>
+                <a href="/services.html">Oil Change</a>
+                <a href="/services.html">Tire Services</a>
+                <a href="/services.html">Brake Repair</a>
+                <a href="/services.html">Engine Diagnostics</a>
+                <a href="/services.html">View All</a>
+            </div>
+            <div class="footer-col">
+                <h4>Company</h4>
+                <a href="/about.html">About Us</a>
+                
+                
+                
+            </div>
+            <div class="footer-col">
+                <h4>Customers</h4>
+                <a href="/book.html">Book a Service</a>
+                <a href="/book.html?tab=track">Track Your Vehicle</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>&copy; 2026 AutoCare Pro. All rights reserved.</span>
+            <span>A fictional business &middot; front end from the AutoCare Pro portfolio project by Chinwike Nwokeabia &middot; served by the COMP-3670 Group 19 Java HTTP server</span>
+        </div>
+    </div>
+</footer>
+<!-- ── Background Music Player ───────────────────────────────
+     Plays ambient-music.mp3 on loop. Fixed bottom-right corner.
+     User can play/pause and adjust volume. State remembered
+     across page loads via localStorage.
+     The audio file lives at: images/ambient-music.mp3
+     Replace that file with any MP3 to change the background music.
+──────────────────────────────────────────────────────────── -->
+<audio id="bgMusic" loop preload="none">
+    <!-- src is set by JS below so it works from any page depth -->
+    <source id="bgMusicSrc" src="" type="audio/mpeg">
+</audio>
+
+<div class="music-player paused" id="musicPlayer">
+    <span class="music-note">🎵</span>
+    <button class="music-btn" id="musicBtn" onclick="toggleMusic()" title="Play/pause background music">
+        ▶
+    </button>
+    <span class="music-label" id="musicLabel">Background Music</span>
+    <input type="range" class="music-vol" id="musicVol"
+           min="0" max="1" step="0.05" value="0.3"
+           oninput="setVolume(this.value)"
+           title="Volume">
+</div>
+
+<script>
+/* ── Background Music Controller ─────────────────────────── */
+const bgMusic    = document.getElementById('bgMusic');
+const bgMusicSrc = document.getElementById('bgMusicSrc');
+const musicBtn   = document.getElementById('musicBtn');
+const musicPlayer = document.getElementById('musicPlayer');
+const musicVol   = document.getElementById('musicVol');
+
+// ── Audio path (relative to site root, works from any depth) ──
+bgMusicSrc.src = '/images/ambient-music.mp3';
+bgMusic.load();
+
+// ── Restore saved volume ──────────────────────────────────────
+const savedVol = localStorage.getItem('ac_music_vol');
+if (savedVol !== null) {
+    bgMusic.volume = parseFloat(savedVol);
+    musicVol.value = savedVol;
+} else {
+    bgMusic.volume = 0.3;
+}
+
+// ── Restore playing state across page navigations ─────────────
+const wasPlaying = localStorage.getItem('ac_music_playing') === 'true';
+if (wasPlaying) {
+    bgMusic.play().catch(() => {});
+    musicBtn.textContent = '⏸';
+    musicPlayer.classList.remove('paused');
+}
+
+/** Toggle play / pause */
+function toggleMusic() {
+    if (bgMusic.paused) {
+        bgMusic.play().then(() => {
+            musicBtn.textContent = '⏸';
+            musicPlayer.classList.remove('paused');
+            localStorage.setItem('ac_music_playing', 'true');
+        }).catch(() => {
+            // Autoplay blocked — just update UI
+            musicBtn.textContent = '▶';
+        });
+    } else {
+        bgMusic.pause();
+        musicBtn.textContent = '▶';
+        musicPlayer.classList.add('paused');
+        localStorage.setItem('ac_music_playing', 'false');
+    }
+}
+
+/** Set volume and save preference */
+function setVolume(val) {
+    bgMusic.volume = parseFloat(val);
+    localStorage.setItem('ac_music_vol', val);
+}
+</script>
+</body>
+</html><script src="/js/main.js"></script>
+</body>
+</html>

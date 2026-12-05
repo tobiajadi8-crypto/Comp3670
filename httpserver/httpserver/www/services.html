@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="default">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- SEO: descriptive meta for search engines -->
+    <meta name="description" content="AutoCare Pro offers 20+ professional car services in Windsor, Ontario — oil changes, brake repair, tire rotation, engine diagnostics and more. Transparent pricing.">
+    <meta name="keywords" content="car service Windsor, oil change, brake repair, tire rotation, engine diagnostic, mechanic Ontario">
+    <meta name="author" content="AutoCare Pro">
+    <meta property="og:title" content="Car Services — AutoCare Pro Windsor">
+    <meta property="og:description" content="20 professional auto services with transparent pricing. Book online today.">
+    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+    <title>Our Services — AutoCare Pro</title>
+    <!-- Google Fonts: Syne (headings) + DM Sans (body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/global.css">
+    <style>
+        /* ── Service card option selector ── */
+        .option-select {
+            width: 100%;
+            margin-top: 10px;
+            font-size: 13px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 7px 10px;
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        /* ── Category filter button active state ── */
+        .cat-btn { transition: all 0.15s; }
+        .cat-btn.active {
+            background: var(--text) !important;
+            color: var(--bg) !important;
+            border-color: var(--text) !important;
+        }
+
+        /* ── Service card hover lift ── */
+        .svc-card {
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .svc-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.10);
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── Navigation ──────────────────────────────────────────── -->
+<nav class="main-nav" role="navigation" aria-label="Main navigation">
+    <div class="nav-inner">
+        <a href="/index.html" class="nav-logo">AutoCare<span>Pro</span></a>
+        <div class="nav-links" id="navLinks">
+            <a href="/index.html"          class="nav-link">Home</a>
+            <a href="/services.html"          class="nav-link active">Services</a>
+            <a href="/about.html"             class="nav-link">About</a>
+            
+            
+        </div>
+        <div class="flex-gap">
+            <!-- Theme switcher: button opens colour palette dropdown -->
+            <div class="theme-switcher">
+                <button class="theme-trigger" title="Change theme" aria-label="Change theme"></button>
+                <div class="theme-palette">
+                    <button class="theme-btn" data-theme="default"><span class="swatch"></span><span class="swatch-label">Default</span></button>
+                    <button class="theme-btn" data-theme="dark"><span class="swatch"></span><span class="swatch-label">Dark</span></button>
+                    <button class="theme-btn" data-theme="spring"><span class="swatch"></span><span class="swatch-label">Spring</span></button>
+                    <button class="theme-btn" data-theme="summer"><span class="swatch"></span><span class="swatch-label">Summer</span></button>
+                    <button class="theme-btn" data-theme="fall"><span class="swatch"></span><span class="swatch-label">Fall</span></button>
+                    <button class="theme-btn" data-theme="winter"><span class="swatch"></span><span class="swatch-label">Winter</span></button>
+                </div>
+            </div>
+            <a href="/book.html" class="btn btn-primary">Book Now</a>
+        </div>
+        <div class="nav-hamburger" id="navHamburger" aria-label="Toggle menu">
+            <span></span><span></span><span></span>
+        </div>
+    </div>
+</nav>
+
+<!-- ── Page Hero ────────────────────────────────────────────── -->
+<div style="background:var(--accent);color:white;padding:56px 0;text-align:center;">
+    <div class="container">
+        <h1 style="color:white;margin-bottom:10px;">Our Services</h1>
+        <p style="color:rgba(255,255,255,0.75);font-size:1rem;max-width:480px;margin:0 auto;">
+            20 professional services. Transparent pricing. Same-day availability.
+        </p>
+    </div>
+</div>
+
+<!-- ── Main Content ──────────────────────────────────────────── -->
+<div class="container" style="padding-top:40px;padding-bottom:64px;">
+
+    <!-- Search + Category Filters -->
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:28px;">
+
+        <!-- Live search box: JS filters cards as you type -->
+        <div class="search-box" style="flex:1;min-width:200px;">
+            <input type="text" id="serviceSearch" placeholder="Search services..." style="width:100%;"
+                   aria-label="Search services" oninput="filterServices()">
+        </div>
+
+        <!-- Category filter buttons -->
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-sm cat-btn active" id="catAll"    onclick="setCategory('all',   this)">All</button>
+            <button class="btn btn-secondary btn-sm cat-btn"         id="catFluids" onclick="setCategory('fluids', this)">Oil &amp; Fluids</button>
+            <button class="btn btn-secondary btn-sm cat-btn"         id="catBrakes" onclick="setCategory('brakes', this)">Brakes</button>
+            <button class="btn btn-secondary btn-sm cat-btn"         id="catTires"  onclick="setCategory('tires',  this)">Tires &amp; Wheels</button>
+            <button class="btn btn-secondary btn-sm cat-btn"         id="catEngine" onclick="setCategory('engine', this)">Engine</button>
+            <button class="btn btn-secondary btn-sm cat-btn"         id="catOther"  onclick="setCategory('other',  this)">Other</button>
+        </div>
+    </div>
+
+    <!-- Services Grid — one card per service -->
+    <div id="servicesGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;">
+
+        <!-- Service Card: data-cat used by JS category filter, data-name used by search -->
+    <div class="card svc-card"
+         data-cat="fluids"
+         data-name="oil change">
+
+        <!-- Duration badge -->
+        <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+            <span class="badge badge-gray">30–45 min</span>
+        </div>
+
+        <!-- Service name + description -->
+        <h3 style="margin-bottom:6px;">Oil Change</h3>
+        <p style="font-size:13px;margin-bottom:12px;">Full synthetic or conventional oil + filter replacement.</p>
+
+                <!-- Service Options: dropdown for each configurable option -->
+                <div style="margin-bottom:8px;">
+            <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);display:block;margin-bottom:4px;">
+                Oil Type            </label>
+            <select class="option-select" aria-label="Oil Type">
+                                <option value="Conventional (+$0)">
+                    Conventional (+$0)                </option>
+                                <option value="Full Synthetic (+$20)">
+                    Full Synthetic (+$20)                </option>
+                                <option value="High-Mileage (+$15)">
+                    High-Mileage (+$15)                </option>
+                            </select>
+        </div>
+                
+        <!-- Price + Book Now button -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;">
+            <span style="font-weight:700;font-size:1rem;color:var(--accent2);">
+                $50–$80            </span>
+            <a href="/book.html" class="btn btn-secondary btn-sm">Book Now</a>
+        </div>
+    </div>
+        <!-- Service Card: data-cat used by JS category filter, data-name used by search -->
+    <div class="card svc-card"
+         data-cat="tires"
+         data-name="tire rotation">
+
+        <!-- Duration badge -->
+        <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+            <span class="badge badge-gray">30 min</span>
+        </div>
+
+        <!-- Service name + description -->
+        <h3 style="margin-bottom:6px;">Tire Rotation</h3>
+        <p style="font-size:13px;margin-bottom:12px;">Extend tire life with proper rotation between axles.</p>
+
+                <!-- Service Options: dropdown for each configurable option -->
+                <div style="margin-bottom:8px;">
+            <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);display:block;margin-bottom:4px;">
+                Axles            </label>
+            <select class="option-select" aria-label="Axles">
+                                <option value="Front &amp; Rear (+$0)">
+                    Front &amp; Rear (+$0)                </option>
+                                <option value="All Four Wheels (+$10)">
+                    All Four Wheels (+$10)                </option>
+                            </select>
+        </div>
+                
+        <!-- Price + Book Now button -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;">
+            <span style="font-weight:700;font-size:1rem;color:var(--accent2);">
+                $40–$60            </span>
+            <a href="/book.html" class="btn btn-secondary btn-sm">Book Now</a>
+        </div>
+    </div>
+        <!-- Service Card: data-cat used by JS category filter, data-name used by search -->
+    <div class="card svc-card"
+         data-cat="tires"
+         data-name="tire replacement">
+
+        <!-- Duration badge -->
+        <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+            <span class="badge badge-gray">1–2 hrs</span>
+        </div>
+
+        <!-- Service name + description -->
+        <h3 style="margin-bottom:6px;">Tire Replacement</h3>
+        <p style="font-size:13px;margin-bottom:12px;">Full set of four tires fitted and balanced.</p>
+
+                <!-- Service Options: dropdown for each configurable option -->
+                <div style="margin-bottom:8px;">
+            <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);display:block;margin-bottom:4px;">
+                Tire Brand            </label>
+            <select class="option-select" aria-label="Tire Brand">
+                                <option value="Standard (+$0)">
+                    Standard (+$0)                </option>
+                                <option value="All-Season (+$80)">
+                    All-Season (+$80)                </option>
+                                <option value="Premium (+$150)">
+                    Premium (+$150)                </option>
+                            </select>
+        </div>
+                
+        <!-- Price + Book Now button -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;">
+            <span style="font-weight:700;font-size:1rem;color:var(--accent2);">
+                $400–$800            </span>
+            <a href="/book.html" class="btn btn-secondary btn-sm">Book Now</a>
+        </div>
+    </div>
+        <!-- Service Card: data-cat used by JS category filter, data-name used by search -->
+    <div class="card svc-card"
+         data-cat="tires"
+         data-name="wheel alignment">
+
+        <!-- Duration badge -->
+        <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+            <span class="badge badge-gray">1 hr</span>
+        </div>
+
+        <!-- Service name + description -->
+        <h3 style="margin-bottom:6px;">Wheel Alignment</h3>
+        <p style="font-size:13px;margin-bottom:12px;">Computer-aided alignment to manufacturer specs.</p>
+
+                <!-- Service Options: dropdown for each configurable option -->
+                <div style="margin-bottom:8px;">
+            <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);display:block;margin-bottom:4px;">
+                Alignment            </label>
+            <select class="option-select" aria-label="Alignment">
+                                <option value="2-Wheel (+$0)">
+                    2-Wheel (+$0)                </option>
+                                <option value="4-Wheel (+$40)">
+                    4-Wheel (+$40)                </option>
+                            </select>
+        </div>
+                
+        <!-- Price + Book Now button -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;">
+            <span style="font-weight:700;font-size:1rem;color:var(--accent2);">
+                $75–$150            </span>
+            <a href="/book.html" class="btn btn-secondary btn-sm">Book Now</a>
+        </div>
+    </div>
+        <!-- Service Card: data-cat used by JS category filter, data-name used by search -->
+    <div class="card svc-card"
+         data-cat="brakes"
+         data-name="brake inspection">
+
+        <!-- Duration badge -->
+        <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+            <span class="badge badge-gray">45 min</span>
+        </div>
+
+        <!-- Service name + description -->
+        <h3 style="margin-bottom:6px;">Brake Inspection</h3>
+        <p style="font-size:13px;margin-bottom:12px;">Full brake system inspection; pads, rotors, fluid.</p>
+
+                <!-- Service Options: dropdown for each configurable option -->
+                <div style="margin-bottom:8px;">
+            <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);display:block;margin-bottom:4px;">
+                Inspection            </label>
+            <select class="option-select" aria-label="Inspection">
+                                <option value="Basic (+$0)">
+                    Basic (+$0)                </option>
+                                <option value="Full System (+$30)">
+                    Full System (+$30)                </option>
+                            </select>
+        </div>
+                
+        <!-- Price + Book Now button -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;">
+            <span style="font-weight:700;font-size:1rem;color:var(--accent2);">
+                $50–$100            </span>
+            <a href="/book.html" class="btn btn-secondary btn-sm">Book Now</a>
+        </div>
+    </div>
+        <!-- Service Card: data-cat used by JS category filter, data-name used by search -->
+    <div class="card svc-card"
+         data-cat="brakes"
+         data-name="brake pad replacement">
+
+        <!-- Duration badge -->
+        <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+            <span class="badge badge-gray">1–2 hrs</span>
+        </div>
+
+        <!-- Service name + description -->
+        <h3 style="margin-bottom:6px;">Brake Pad Replacement</h3>
+        <p style="font-size:13px;margin-bottom:12px;">OEM-quality brake pads front or rear axle.</p>
+
+                <!-- Service Options: dropdown for each configurable option -->
+                <div style="margin-bottom:8px;">
+            <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);display:block;margin-bottom:4px;">
+                Axle            </label>
+            <select class="option-select" aria-label="Axle">
+                                <option value="Front Only (+$0)">
+                    Front Only (+$0)                </option>
+                                <option value="Rear Only (+$0)">
+                    Rear Only (+$0)                </option>
+                                <option value="Both Axles (+$80)">
+                    Both Axles (+$80)                </option>
+                            </select>
+        </div>
+                
+        <!-- Price + Book Now button -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;">
+            <span style="font-weight:700;font-size:1rem;color:var(--accent2);">
+                $120–$280            </span>
+            <a href="/book.html" class="btn btn-secondary btn-sm">Book Now</a>
+        </div>
+    </div>
+        <!-- Service Card: data-cat used by JS category filter, data-name used by search -->
+    <div class="card svc-card"
+         data-cat="brakes"
+         data-name="brake fluid flush">
+
+        <!-- Duration badge -->
+        <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+            <span class="badge badge-gray">45 min</span>
+        </div>
+
+        <!-- Service name + description -->
+        <h3 style="margin-bottom:6px;">Brake Fluid Flush</h3>
+        <p style="font-size:13px;margin-bottom:12px;">Removes moisture and contaminants from brake lines.</p>
+
+                <!-- Service Options: dropdown for each configurable option -->
+                <div style="margin-bottom:8px;">
+            <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);display:block;margin-bottom:4px;">
+                Fluid Type            </label>
+            <select class="option-select" aria-label="Fluid Type">
+                                <option value="Standard DOT3 (+$0)">
+                    Standard DOT3 (+$0)                </option>
+                                <option value="Performance DOT4 (+$15)">
+                    Performance DOT4 (+$15)                </option>
+                            </select>
+        </div>
+                
+        <!-- Price + Book Now button -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;">
+            <span style="font-weight:700;font-size:1rem;color:var(--accent2);">
+                $80–$120            </span>
+            <a href="/book.html" class="btn btn-secondary btn-sm">Book Now</a>
+        </div>
+    </div>
+        <!-- Service Card: data-cat used by JS category filter, data-name used by search -->
+    <div class="card svc-card"
+         data-cat="electrical"
+         data-name="battery replacement">
+
+        <!-- Duration badge -->
+        <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+            <span class="badge badge-gray">30 min</span>
+        </div>
+
+        <!-- Service name + description -->
+        <h3 style="margin-bottom:6px;">Battery Replacement</h3>
+        <p style="font-size:13px;margin-bottom:12px;">Test &amp; replace battery; check charging system.</p>
+
+                <!-- Service Options: dropdown for each configurable option -->
+                <div style="margin-bottom:8px;">
+            <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);display:block;margin-bottom:4px;">
+                Battery Type            </label>
+            <select class="option-select" aria-label="Battery Type">
+                                <option value="Standard (+$0)">
+                    Standard (+$0)                </option>
+                                <option value="AGM/Premium (+$50)">
+                    AGM/Premium (+$50)                </option>
+                            </select>
+        </div>
+                
+        <!-- Price + Book Now button -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;">
+            <span style="font-weight:700;font-size:1rem;color:var(--accent2);">
+                $100–$200            </span>
+            <a href="/book.html" class="btn btn-secondary btn-sm">Book Now</a>
+        </div>
+    </div>
+        <!-- Service Card: data-cat used by JS category filter, data-name used by search -->
+    <div class="card svc-card"
+         data-cat="electrical"
+         data-name="battery test &amp; charge">
+
+        <!-- Duration badge -->
+        <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+            <span class="badge badge-gray">20 min</span>
+        </div>
+
+        <!-- Service name + description -->
+        <h3 style="margin-bottom:6px;">Battery Test &amp; Charge</h3>
+        <p style="font-size:13px;margin-bottom:12px;">Load test and trickle charge on battery.</p>
+
+                <!-- Service Options: dropdown for each configurable option -->
+                <div style="margin-bottom:8px;">
+            <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);display:block;margin-bottom:4px;">
+                Service            </label>
+            <select class="option-select" aria-label="Service">
+                                <option value="Test Only (+$0)">
+                    Test Only (+$0)                </option>
+                                <option value="Test + Charge (+$15)">
+                    Test + Charge (+$15)                </option>
+                            </select>
+        </div>
+                
+        <!-- Price + Book Now button -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;">
+            <span style="font-weight:700;font-size:1rem;color:var(--accent2);">
+                $20–$40            </span>
+            <a href="/book.html" class="btn btn-secondary btn-sm">Book Now</a>
+        </div>
+    </div>
+        <!-- Service Card: data-cat used by JS category filter, data-name used by search -->
+    <div class="card svc-card"
+         data-cat="engine"
+         data-name="engine diagnostic">
+
+        <!-- Duration badge -->
+        <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+            <span class="badge badge-gray">1–2 hrs</span>
+        </div>
+
+        <!-- Service name + description -->
+        <h3 style="margin-bottom:6px;">Engine Diagnostic</h3>
+        <p style="font-size:13px;margin-bottom:12px;">Full OBD-II scan and diagnosis report.</p>
+
+                <!-- Service Options: dropdown for each configurable option -->
+                <div style="margin-bottom:8px;">
+            <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);display:block;margin-bottom:4px;">
+                Report            </label>
+            <select class="option-select" aria-label="Report">
+                                <option value="Basic Scan (+$0)">
+                    Basic Scan (+$0)                </option>
+                                <option value="Full Diagnostic Report (+$40)">
+                    Full Diagnostic Report (+$40)                </option>
+                            </select>
+        </div>
+                
+        <!-- Price + Book Now button -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;">
+            <span style="font-weight:700;font-size:1rem;color:var(--accent2);">
+                $80–$150            </span>
+            <a href="/book.html" class="btn btn-secondary btn-sm">Book Now</a>
+        </div>
+    </div>
+        <!-- Service Card: data-cat used by JS category filter, data-name used by search -->
+    <div class="card svc-card"
+         data-cat="engine"
+         data-name="engine tune-up">
+
+        <!-- Duration badge -->
+        <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+            <span class="badge badge-gray">2–3 hrs</span>
+        </div>
+
+        <!-- Service name + description -->
+        <h3 style="margin-bottom:6px;">Engine Tune-Up</h3>
+        <p style="font-size:13px;margin-bottom:12px;">Spark plugs, filters, fluids — complete tune.</p>
+
+                <!-- Service Options: dropdown for each configurable option -->
+                <div style="margin-bottom:8px;">
+            <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);display:block;margin-bottom:4px;">
+                Tune Level            </label>
+            <select class="option-select" aria-label="Tune Level">
+                                <option value="Basic (+$0)">
+                    Basic (+$0)                </option>
+                                <option value="Full Performance (+$80)">
+                    Full Performance (+$80)                </option>
+                            </select>
+        </div>
+                
+        <!-- Price + Book Now button -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;">
+            <span style="font-weight:700;font-size:1rem;color:var(--accent2);">
+                $150–$350            </span>
+            <a href="/book.html" class="btn btn-secondary btn-sm">Book Now</a>
+        </div>
+    </div>
+        <!-- Service Card: data-cat used by JS category filter, data-name used by search -->
+    <div class="card svc-card"
+         data-cat="engine"
+         data-name="transmission service">
+
+        <!-- Duration badge -->
+        <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+            <span class="badge badge-gray">2–3 hrs</span>
+        </div>
+
+        <!-- Service name + description -->
+        <h3 style="margin-bottom:6px;">Transmission Service</h3>
+        <p style="font-size:13px;margin-bottom:12px;">Fluid flush and filter replacement.</p>
+
+                <!-- Service Options: dropdown for each configurable option -->
+                <div style="margin-bottom:8px;">
+            <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);display:block;margin-bottom:4px;">
+                Service            </label>
+            <select class="option-select" aria-label="Service">
+                                <option value="Fluid Flush (+$0)">
+                    Fluid Flush (+$0)                </option>
+                                <option value="Full Service + Filter (+$60)">
+                    Full Service + Filter (+$60)                </option>
+                            </select>
+        </div>
+                
+        <!-- Price + Book Now button -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;">
+            <span style="font-weight:700;font-size:1rem;color:var(--accent2);">
+                $150–$300            </span>
+            <a href="/book.html" class="btn btn-secondary btn-sm">Book Now</a>
+        </div>
+    </div>
+        <!-- Service Card: data-cat used by JS category filter, data-name used by search -->
+    <div class="card svc-card"
+         data-cat="fluids"
+         data-name="coolant flush">
+
+        <!-- Duration badge -->
+        <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+            <span class="badge badge-gray">1 hr</span>
+        </div>
+
+        <!-- Service name + description -->
+        <h3 style="margin-bottom:6px;">Coolant Flush</h3>
+        <p style="font-size:13px;margin-bottom:12px;">Prevents overheating; full coolant system flush.</p>
+
+                <!-- Service Options: dropdown for each configurable option -->
+                <div style="margin-bottom:8px;">
+            <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);display:block;margin-bottom:4px;">
+                Coolant            </label>
+            <select class="option-select" aria-label="Coolant">
+                                <option value="Standard (+$0)">
+                    Standard (+$0)                </option>
+                                <option value="Extended Life (+$20)">
+                    Extended Life (+$20)                </option>
+                            </select>
+        </div>
+                
+        <!-- Price + Book Now button -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;">
+            <span style="font-weight:700;font-size:1rem;color:var(--accent2);">
+                $90–$130            </span>
+            <a href="/book.html" class="btn btn-secondary btn-sm">Book Now</a>
+        </div>
+    </div>
+        <!-- Service Card: data-cat used by JS category filter, data-name used by search -->
+    <div class="card svc-card"
+         data-cat="engine"
+         data-name="air filter replacement">
+
+        <!-- Duration badge -->
+        <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+            <span class="badge badge-gray">15 min</span>
+        </div>
+
+        <!-- Service name + description -->
+        <h3 style="margin-bottom:6px;">Air Filter Replacement</h3>
+        <p style="font-size:13px;margin-bottom:12px;">Engine air filter for better fuel efficiency.</p>
+
+                <!-- Service Options: dropdown for each configurable option -->
+                <div style="margin-bottom:8px;">
+            <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);display:block;margin-bottom:4px;">
+                Filter            </label>
+            <select class="option-select" aria-label="Filter">
+                                <option value="Standard (+$0)">
+                    Standard (+$0)                </option>
+                                <option value="Performance (+$15)">
+                    Performance (+$15)                </option>
+                            </select>
+        </div>
+                
+        <!-- Price + Book Now button -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;">
+            <span style="font-weight:700;font-size:1rem;color:var(--accent2);">
+                $30–$60            </span>
+            <a href="/book.html" class="btn btn-secondary btn-sm">Book Now</a>
+        </div>
+    </div>
+        <!-- Service Card: data-cat used by JS category filter, data-name used by search -->
+    <div class="card svc-card"
+         data-cat="other"
+         data-name="cabin filter replacement">
+
+        <!-- Duration badge -->
+        <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+            <span class="badge badge-gray">15 min</span>
+        </div>
+
+        <!-- Service name + description -->
+        <h3 style="margin-bottom:6px;">Cabin Filter Replacement</h3>
+        <p style="font-size:13px;margin-bottom:12px;">Breathe cleaner air inside your vehicle.</p>
+
+                <!-- Service Options: dropdown for each configurable option -->
+                <div style="margin-bottom:8px;">
+            <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);display:block;margin-bottom:4px;">
+                Filter            </label>
+            <select class="option-select" aria-label="Filter">
+                                <option value="Standard (+$0)">
+                    Standard (+$0)                </option>
+                                <option value="HEPA (+$20)">
+                    HEPA (+$20)                </option>
+                            </select>
+        </div>
+                
+        <!-- Price + Book Now button -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;">
+            <span style="font-weight:700;font-size:1rem;color:var(--accent2);">
+                $30–$60            </span>
+            <a href="/book.html" class="btn btn-secondary btn-sm">Book Now</a>
+        </div>
+    </div>
+        <!-- Service Card: data-cat used by JS category filter, data-name used by search -->
+    <div class="card svc-card"
+         data-cat="fluids"
+         data-name="fuel system cleaning">
+
+        <!-- Duration badge -->
+        <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+            <span class="badge badge-gray">1 hr</span>
+        </div>
+
+        <!-- Service name + description -->
+        <h3 style="margin-bottom:6px;">Fuel System Cleaning</h3>
+        <p style="font-size:13px;margin-bottom:12px;">Clean injectors, throttle body, and fuel lines.</p>
+
+                <!-- Service Options: dropdown for each configurable option -->
+                <div style="margin-bottom:8px;">
+            <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);display:block;margin-bottom:4px;">
+                Level            </label>
+            <select class="option-select" aria-label="Level">
+                                <option value="Basic Clean (+$0)">
+                    Basic Clean (+$0)                </option>
+                                <option value="Deep Clean (+$30)">
+                    Deep Clean (+$30)                </option>
+                            </select>
+        </div>
+                
+        <!-- Price + Book Now button -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;">
+            <span style="font-weight:700;font-size:1rem;color:var(--accent2);">
+                $100–$150            </span>
+            <a href="/book.html" class="btn btn-secondary btn-sm">Book Now</a>
+        </div>
+    </div>
+        <!-- Service Card: data-cat used by JS category filter, data-name used by search -->
+    <div class="card svc-card"
+         data-cat="other"
+         data-name="ac service &amp; recharge">
+
+        <!-- Duration badge -->
+        <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+            <span class="badge badge-gray">1–2 hrs</span>
+        </div>
+
+        <!-- Service name + description -->
+        <h3 style="margin-bottom:6px;">AC Service &amp; Recharge</h3>
+        <p style="font-size:13px;margin-bottom:12px;">Leak check, evacuate, and recharge refrigerant.</p>
+
+                <!-- Service Options: dropdown for each configurable option -->
+                <div style="margin-bottom:8px;">
+            <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);display:block;margin-bottom:4px;">
+                Refrigerant            </label>
+            <select class="option-select" aria-label="Refrigerant">
+                                <option value="R-134a Standard (+$0)">
+                    R-134a Standard (+$0)                </option>
+                                <option value="R-1234yf (+$40)">
+                    R-1234yf (+$40)                </option>
+                            </select>
+        </div>
+                
+        <!-- Price + Book Now button -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;">
+            <span style="font-weight:700;font-size:1rem;color:var(--accent2);">
+                $100–$250            </span>
+            <a href="/book.html" class="btn btn-secondary btn-sm">Book Now</a>
+        </div>
+    </div>
+        <!-- Service Card: data-cat used by JS category filter, data-name used by search -->
+    <div class="card svc-card"
+         data-cat="fluids"
+         data-name="power steering service">
+
+        <!-- Duration badge -->
+        <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+            <span class="badge badge-gray">45 min</span>
+        </div>
+
+        <!-- Service name + description -->
+        <h3 style="margin-bottom:6px;">Power Steering Service</h3>
+        <p style="font-size:13px;margin-bottom:12px;">Flush and refill power steering fluid.</p>
+
+                <!-- Service Options: dropdown for each configurable option -->
+                <div style="margin-bottom:8px;">
+            <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);display:block;margin-bottom:4px;">
+                Service            </label>
+            <select class="option-select" aria-label="Service">
+                                <option value="Fluid Top-Up (+$0)">
+                    Fluid Top-Up (+$0)                </option>
+                                <option value="Full Flush + Refill (+$40)">
+                    Full Flush + Refill (+$40)                </option>
+                            </select>
+        </div>
+                
+        <!-- Price + Book Now button -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;">
+            <span style="font-weight:700;font-size:1rem;color:var(--accent2);">
+                $80–$130            </span>
+            <a href="/book.html" class="btn btn-secondary btn-sm">Book Now</a>
+        </div>
+    </div>
+        <!-- Service Card: data-cat used by JS category filter, data-name used by search -->
+    <div class="card svc-card"
+         data-cat="engine"
+         data-name="spark plug replacement">
+
+        <!-- Duration badge -->
+        <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+            <span class="badge badge-gray">1–2 hrs</span>
+        </div>
+
+        <!-- Service name + description -->
+        <h3 style="margin-bottom:6px;">Spark Plug Replacement</h3>
+        <p style="font-size:13px;margin-bottom:12px;">Iridium or platinum plugs for maximum performance.</p>
+
+                <!-- Service Options: dropdown for each configurable option -->
+                <div style="margin-bottom:8px;">
+            <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);display:block;margin-bottom:4px;">
+                Plug Type            </label>
+            <select class="option-select" aria-label="Plug Type">
+                                <option value="Copper (+$0)">
+                    Copper (+$0)                </option>
+                                <option value="Platinum (+$40)">
+                    Platinum (+$40)                </option>
+                                <option value="Iridium (+$50)">
+                    Iridium (+$50)                </option>
+                            </select>
+        </div>
+                
+        <!-- Price + Book Now button -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;">
+            <span style="font-weight:700;font-size:1rem;color:var(--accent2);">
+                $100–$250            </span>
+            <a href="/book.html" class="btn btn-secondary btn-sm">Book Now</a>
+        </div>
+    </div>
+        <!-- Service Card: data-cat used by JS category filter, data-name used by search -->
+    <div class="card svc-card"
+         data-cat="other"
+         data-name="full vehicle inspection">
+
+        <!-- Duration badge -->
+        <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+            <span class="badge badge-gray">1 hr</span>
+        </div>
+
+        <!-- Service name + description -->
+        <h3 style="margin-bottom:6px;">Full Vehicle Inspection</h3>
+        <p style="font-size:13px;margin-bottom:12px;">100-point safety inspection with digital report.</p>
+
+                <!-- Service Options: dropdown for each configurable option -->
+                <div style="margin-bottom:8px;">
+            <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);display:block;margin-bottom:4px;">
+                Report            </label>
+            <select class="option-select" aria-label="Report">
+                                <option value="Basic Checklist (+$0)">
+                    Basic Checklist (+$0)                </option>
+                                <option value="Digital Full Report (+$30)">
+                    Digital Full Report (+$30)                </option>
+                            </select>
+        </div>
+                
+        <!-- Price + Book Now button -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;">
+            <span style="font-weight:700;font-size:1rem;color:var(--accent2);">
+                $50–$100            </span>
+            <a href="/book.html" class="btn btn-secondary btn-sm">Book Now</a>
+        </div>
+    </div>
+        </div>
+
+    <!-- Empty state shown when search/filter finds nothing -->
+    <div id="noServicesMsg" class="empty-state" style="display:none;">
+        <p>No services match your search. <a href="/services.html" style="color:var(--accent2);">Clear filters</a></p>
+    </div>
+
+    <!-- ── Quote Calculator ──────────────────────────────── -->
+    <div class="card" style="margin-top:48px;">
+        <h2 style="margin-bottom:6px;">Service Quote Calculator</h2>
+        <p style="font-size:14px;margin-bottom:24px;color:var(--text-muted);">
+            Get an instant price estimate before you book.
+        </p>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:620px;">
+            <!-- Service selector -->
+            <div class="form-group">
+                <label for="calcService">Select Service</label>
+                <select id="calcService" onchange="calcQuote()" aria-label="Select service for quote">
+                    <option value="">-- Choose a service --</option>
+                                        <!-- Store price string as value so JS can parse it -->
+                    <option value="$50–$80">
+                        Oil Change                    </option>
+                                        <!-- Store price string as value so JS can parse it -->
+                    <option value="$40–$60">
+                        Tire Rotation                    </option>
+                                        <!-- Store price string as value so JS can parse it -->
+                    <option value="$400–$800">
+                        Tire Replacement                    </option>
+                                        <!-- Store price string as value so JS can parse it -->
+                    <option value="$75–$150">
+                        Wheel Alignment                    </option>
+                                        <!-- Store price string as value so JS can parse it -->
+                    <option value="$50–$100">
+                        Brake Inspection                    </option>
+                                        <!-- Store price string as value so JS can parse it -->
+                    <option value="$120–$280">
+                        Brake Pad Replacement                    </option>
+                                        <!-- Store price string as value so JS can parse it -->
+                    <option value="$80–$120">
+                        Brake Fluid Flush                    </option>
+                                        <!-- Store price string as value so JS can parse it -->
+                    <option value="$100–$200">
+                        Battery Replacement                    </option>
+                                        <!-- Store price string as value so JS can parse it -->
+                    <option value="$20–$40">
+                        Battery Test &amp; Charge                    </option>
+                                        <!-- Store price string as value so JS can parse it -->
+                    <option value="$80–$150">
+                        Engine Diagnostic                    </option>
+                                        <!-- Store price string as value so JS can parse it -->
+                    <option value="$150–$350">
+                        Engine Tune-Up                    </option>
+                                        <!-- Store price string as value so JS can parse it -->
+                    <option value="$150–$300">
+                        Transmission Service                    </option>
+                                        <!-- Store price string as value so JS can parse it -->
+                    <option value="$90–$130">
+                        Coolant Flush                    </option>
+                                        <!-- Store price string as value so JS can parse it -->
+                    <option value="$30–$60">
+                        Air Filter Replacement                    </option>
+                                        <!-- Store price string as value so JS can parse it -->
+                    <option value="$30–$60">
+                        Cabin Filter Replacement                    </option>
+                                        <!-- Store price string as value so JS can parse it -->
+                    <option value="$100–$150">
+                        Fuel System Cleaning                    </option>
+                                        <!-- Store price string as value so JS can parse it -->
+                    <option value="$100–$250">
+                        AC Service &amp; Recharge                    </option>
+                                        <!-- Store price string as value so JS can parse it -->
+                    <option value="$80–$130">
+                        Power Steering Service                    </option>
+                                        <!-- Store price string as value so JS can parse it -->
+                    <option value="$100–$250">
+                        Spark Plug Replacement                    </option>
+                                        <!-- Store price string as value so JS can parse it -->
+                    <option value="$50–$100">
+                        Full Vehicle Inspection                    </option>
+                                    </select>
+            </div>
+
+            <!-- Vehicle type selector — multiplier adjusts the price range -->
+            <div class="form-group">
+                <label for="calcVehicle">Vehicle Type</label>
+                <select id="calcVehicle" onchange="calcQuote()" aria-label="Select vehicle type">
+                    <option value="1.0">Sedan / Coupe</option>
+                    <option value="1.1">SUV / Crossover</option>
+                    <option value="1.2">Truck / Van</option>
+                    <option value="1.3">Luxury / Performance</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Quote result — hidden until both dropdowns are filled -->
+        <div id="quoteResult" style="display:none;margin-top:16px;padding:16px 20px;background:var(--accent-bg);border-radius:var(--radius-sm);">
+            <div style="font-size:12px;text-transform:uppercase;font-weight:700;letter-spacing:.05em;color:var(--accent2);margin-bottom:4px;">
+                Estimated Price Range
+            </div>
+            <div id="quoteRange" style="font-family:var(--font-display);font-size:1.8rem;font-weight:700;color:var(--accent2);"></div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:6px;">
+                *Final price confirmed at the shop before work begins. No surprises.
+            </div>
+            <a href="/book.html" class="btn btn-primary btn-sm" style="margin-top:12px;display:inline-flex;">
+                Book This Service →
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- ── Footer ───────────────────────────────────────────────── -->
+<footer class="main-footer" role="contentinfo">
+    <div class="container">
+        <div class="footer-grid">
+            <div>
+                <div class="footer-logo">AutoCare<span style="color:var(--accent2)">Pro</span></div>
+                <p style="font-size:14px;margin-top:8px;max-width:260px;">Professional car service &amp; repair. Keeping Windsor moving since 2018.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Services</h4>
+                <a href="/services.html">Oil Change</a>
+                <a href="/services.html">Tire Services</a>
+                <a href="/services.html">Brake Repair</a>
+                <a href="/services.html">Engine Diagnostics</a>
+                <a href="/services.html">View All</a>
+            </div>
+            <div class="footer-col">
+                <h4>Company</h4>
+                <a href="/about.html">About Us</a>
+                
+                
+                
+            </div>
+            <div class="footer-col">
+                <h4>Customers</h4>
+                <a href="/book.html">Book a Service</a>
+                <a href="/book.html?tab=track">Track Your Vehicle</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>&copy; 2026 AutoCare Pro. All rights reserved.</span>
+            <span>A fictional business &middot; front end from the AutoCare Pro portfolio project by Chinwike Nwokeabia &middot; served by the COMP-3670 Group 19 Java HTTP server</span>
+        </div>
+    </div>
+</footer>
+<!-- ── Background Music Player ───────────────────────────────
+     Plays ambient-music.mp3 on loop. Fixed bottom-right corner.
+     User can play/pause and adjust volume. State remembered
+     across page loads via localStorage.
+     The audio file lives at: images/ambient-music.mp3
+     Replace that file with any MP3 to change the background music.
+──────────────────────────────────────────────────────────── -->
+<audio id="bgMusic" loop preload="none">
+    <!-- src is set by JS below so it works from any page depth -->
+    <source id="bgMusicSrc" src="" type="audio/mpeg">
+</audio>
+
+<div class="music-player paused" id="musicPlayer">
+    <span class="music-note">🎵</span>
+    <button class="music-btn" id="musicBtn" onclick="toggleMusic()" title="Play/pause background music">
+        ▶
+    </button>
+    <span class="music-label" id="musicLabel">Background Music</span>
+    <input type="range" class="music-vol" id="musicVol"
+           min="0" max="1" step="0.05" value="0.3"
+           oninput="setVolume(this.value)"
+           title="Volume">
+</div>
+
+<script>
+/* ── Background Music Controller ─────────────────────────── */
+const bgMusic    = document.getElementById('bgMusic');
+const bgMusicSrc = document.getElementById('bgMusicSrc');
+const musicBtn   = document.getElementById('musicBtn');
+const musicPlayer = document.getElementById('musicPlayer');
+const musicVol   = document.getElementById('musicVol');
+
+// ── Audio path (relative to site root, works from any depth) ──
+bgMusicSrc.src = '/images/ambient-music.mp3';
+bgMusic.load();
+
+// ── Restore saved volume ──────────────────────────────────────
+const savedVol = localStorage.getItem('ac_music_vol');
+if (savedVol !== null) {
+    bgMusic.volume = parseFloat(savedVol);
+    musicVol.value = savedVol;
+} else {
+    bgMusic.volume = 0.3;
+}
+
+// ── Restore playing state across page navigations ─────────────
+const wasPlaying = localStorage.getItem('ac_music_playing') === 'true';
+if (wasPlaying) {
+    bgMusic.play().catch(() => {});
+    musicBtn.textContent = '⏸';
+    musicPlayer.classList.remove('paused');
+}
+
+/** Toggle play / pause */
+function toggleMusic() {
+    if (bgMusic.paused) {
+        bgMusic.play().then(() => {
+            musicBtn.textContent = '⏸';
+            musicPlayer.classList.remove('paused');
+            localStorage.setItem('ac_music_playing', 'true');
+        }).catch(() => {
+            // Autoplay blocked — just update UI
+            musicBtn.textContent = '▶';
+        });
+    } else {
+        bgMusic.pause();
+        musicBtn.textContent = '▶';
+        musicPlayer.classList.add('paused');
+        localStorage.setItem('ac_music_playing', 'false');
+    }
+}
+
+/** Set volume and save preference */
+function setVolume(val) {
+    bgMusic.volume = parseFloat(val);
+    localStorage.setItem('ac_music_vol', val);
+}
+</script>
+</body>
+</html>
+<script src="/js/main.js"></script>
+<script>
+let activeCategory = 'all';
+
+/**
+ * setCategory — switches the active category filter.
+ */
+function setCategory(cat, btn) {
+    activeCategory = cat;
+
+    // Update button active states
+    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    filterServices(); // Re-apply filter with new category
+}
+
+/**
+ * filterServices — shows/hides service cards
+ */
+function filterServices() {
+    const query = document.getElementById('serviceSearch').value.toLowerCase().trim();
+    let anyVisible = false;
+
+    document.querySelectorAll('.svc-card').forEach(card => {
+        // Check category match
+        const catMatch = activeCategory === 'all' || card.dataset.cat === activeCategory;
+        // Check search text match (searches service name)
+        const nameMatch = !query || card.dataset.name.includes(query);
+
+        const show = catMatch && nameMatch;
+        card.style.display = show ? '' : 'none';
+        if (show) anyVisible = true;
+    });
+
+    // Show empty state message if nothing matches
+    document.getElementById('noServicesMsg').style.display = anyVisible ? 'none' : 'block';
+}
+
+/**
+ * calcQuote — calculates an estimated price range.
+ */
+function calcQuote() {
+    const priceStr   = document.getElementById('calcService').value;
+    const multiplier = parseFloat(document.getElementById('calcVehicle').value);
+    const resultEl   = document.getElementById('quoteResult');
+
+    // Hide result if no service selected
+    if (!priceStr) { resultEl.style.display = 'none'; return; }
+
+    // Extract numbers from price string like "$50–$80" or "$50-$80"
+    const nums = priceStr.match(/\d+/g);
+    if (!nums || nums.length < 2) return;
+
+    // Apply vehicle type multiplier and round to nearest $5
+    const low  = Math.round(parseInt(nums[0]) * multiplier / 5) * 5;
+    const high = Math.round(parseInt(nums[1]) * multiplier / 5) * 5;
+
+    document.getElementById('quoteRange').textContent = `$${low} – $${high}`;
+    resultEl.style.display = 'block';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+tracking	customer	vehicle	license	service	mechanic	estDate	status	desc
+AC100001	Alice Martin	2019 Toyota Camry	ABC-1001	Oil Change	Mike Johnson	2026-03-31	in_progress	Routine service required.
+AC100002	Bob Chen	2021 Honda Civic	XYZ-2002	Tire Rotation	Unassigned	2026-04-01	scheduled	Routine service required.
+AC100003	Carol Davis	2018 Ford F-150	DEF-3003	Brake Inspection	Tom Anderson	2026-04-02	completed	Routine service required.
+AC100004	Dave Kim	2020 Chevrolet Malibu	GHI-4004	Battery Replacement	Carlos Rivera	2026-04-03	picked_up	Routine service required.
+AC100005	Emma Wilson	2022 Nissan Altima	JKL-5005	Engine Diagnostic	Mike Johnson	2026-04-04	in_progress	Routine service required.
+AC100006	Frank Lopez	2017 Hyundai Sonata	MNO-6006	Tire Replacement	Unassigned	2026-04-05	scheduled	Routine service required.
+AC100007	Grace Park	2020 Kia Forte	PQR-7007	Wheel Alignment	Tom Anderson	2026-04-06	in_progress	Routine service required.
+AC100008	Henry Osei	2019 Mazda CX-5	STU-8008	Transmission Service	Unassigned	2026-03-31	scheduled	Routine service required.
+AC100009	Irene Novak	2021 Subaru Outback	VWX-9009	AC Service & Recharge	Mike Johnson	2026-04-01	completed	Routine service required.
+AC100010	Jack Patel	2018 Volkswagen Jetta	YZA-1010	Full Vehicle Inspection	Sarah Williams	2026-04-02	picked_up	Routine service required.
+AC100011	Karen Zhao	2022 BMW 3 Series	BCD-1111	Oil Change	Tom Anderson	2026-04-03	in_progress	Routine service required.
+AC100012	Liam Murphy	2020 Mercedes C-Class	EFG-2222	Tire Rotation	Unassigned	2026-04-04	scheduled	Routine service required.
+AC100013	Mia Torres	2019 Jeep Wrangler	HIJ-3333	Brake Inspection	Mike Johnson	2026-04-05	in_progress	Routine service required.
+AC100014	Noah Brown	2021 Ram 1500	KLM-4444	Battery Replacement	Unassigned	2026-04-06	scheduled	Routine service required.
+AC100015	Olivia James	2018 Tesla Model 3	NOP-5555	Engine Diagnostic	Tom Anderson	2026-03-31	completed	Routine service required.
+AC100016	Paul Singh	2020 Dodge Charger	QRS-6666	Tire Replacement	Carlos Rivera	2026-04-01	picked_up	Routine service required.
+AC100017	Quinn Taylor	2022 Audi A4	TUV-7777	Wheel Alignment	Mike Johnson	2026-04-02	in_progress	Routine service required.
+AC100018	Rachel Moore	2019 Lexus RX350	WXY-8888	Transmission Service	Unassigned	2026-04-03	scheduled	Routine service required.
+AC100019	Sam Hughes	2021 Acura TLX	ZAB-9999	AC Service & Recharge	Tom Anderson	2026-04-04	in_progress	Routine service required.
+AC100020	Tina Clarke	2020 Infiniti Q50	CDE-0000	Full Vehicle Inspection	Unassigned	2026-04-05	scheduled	Routine service required.
