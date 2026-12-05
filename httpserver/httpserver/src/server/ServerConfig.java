@@ -178,6 +178,10 @@ public class ServerConfig {
         return port;
     }
 
+    public String getBindAddress() {
+        return getString("bind_address", "");
+    }
+
     public Path getDocumentRoot() {
         return documentRoot;
     }

@@ -21,8 +21,10 @@ Recreate it with `ln -s /etc www/escape_link` if your zip tool drops it (Windows
 | key | default | meaning |
 |---|---|---|
 | `port` | 8080 | listening port |
+| `bind_address` | all interfaces | optional listen address, for example `127.0.0.1` for a local demo |
 | `document_root` | ./www | folder to serve |
 | `chunked_threshold_bytes` | -1 (off) | files larger than this are sent chunked |
+| `tls_keystore` | unset | optional PKCS#12 file for HTTPS (`COMP3670_TLS_PASSWORD` supplies its password) |
 
 ## Files
 | File | What it does |
@@ -59,13 +61,16 @@ Config keys in `server.properties`:
 
 **Range requests:** requests with a `Range` header skip the cache and go to the normal handler, so 206 support can be added there.
 
-## Hooks for the rest of the team
-- **Persistent connections:** `ConnectionHandler.shouldKeepAlive()` currently returns `false`.
-  Change it to `return req.wantsKeepAlive() && !res.forcesClose();` and add an idle timeout
-  and a max-requests-per-connection limit. The parser already stops exactly at the end of each request,
-  so pipelined/sequential requests on one socket work.
-- **Threading:** `HttpServer.main` passes an `ExecutorService` (currently `newCachedThreadPool`,
-  i.e. one thread per connection). Swap in `newFixedThreadPool(n)` or virtual threads to compare.
-- **Caching:** write `class CachingHandler implements RequestHandler` that wraps
-  `StaticFileHandler`. Responses already carry `Last-Modified` (useful for 304 / If-Modified-Since).
-- **Performance testing:** every request is logged with its server-side time in ms.
+## Concurrency and persistent connections
+
+Set `threading_model=pool` to use `thread_pool_size` workers and `queue_size` waiting connections.
+The server returns HTTP 503 when the HTTP queue is full. Set `threading_model=per_connection`
+to start a new thread for each accepted connection. A worker owns its socket until the connection closes.
+
+Set `keep_alive=true` to accept multiple requests on a socket. The server enforces
+`keep_alive_timeout_ms` between requests and caps reuse at `keep_alive_max_requests` per connection.
+
+## Performance tests and demo
+
+The [performance guide](perf/README.md) includes the Java load client, benchmark and graph commands,
+the Wireshark capture walkthrough, and the self-signed HTTPS demo.

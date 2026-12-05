@@ -12,6 +12,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
+import javax.net.ssl.SSLServerSocket;
 
 /**
  * Entry point. Opens a ServerSocket and hands each accepted connection to the
@@ -36,12 +37,23 @@ public class HttpServer {
     }
 
     public void start() throws IOException {
-        serverSocket = new ServerSocket();
+        serverSocket = TlsServerSocket.open(config);
+        boolean tls = serverSocket instanceof SSLServerSocket;
+        String bindAddress = config.getBindAddress();
+        InetSocketAddress endpoint = bindAddress.isEmpty()
+                ? new InetSocketAddress(config.getPort())
+                : new InetSocketAddress(bindAddress, config.getPort());
         // Lets us restart the server right away without "Address already in use"
-        serverSocket.setReuseAddress(true);
-        serverSocket.bind(new InetSocketAddress(config.getPort()), 128); // 128 = backlog of pending connections
+        try {
+            serverSocket.setReuseAddress(true);
+            serverSocket.bind(endpoint, 128); // 128 = backlog of pending connections
+        } catch (IOException e) {
+            serverSocket.close();
+            throw e;
+        }
 
-        System.out.println("Serving " + config.getDocumentRoot() + " on http://localhost:" + config.getPort());
+        System.out.println("Serving " + config.getDocumentRoot() + " over "
+                + (tls ? "HTTPS" : "HTTP") + " at " + serverSocket.getLocalSocketAddress());
         System.out.println("Threading: " + config.getThreadingModel()
                 + (config.getThreadingModel().equals("pool")
                     ? " (" + config.getThreadPoolSize() + " workers, queue " + config.getQueueSize() + ")" : "")
@@ -70,14 +82,17 @@ public class HttpServer {
                 // Every worker is busy and the queue is full (or we're shutting down).
                 conn.unregister();
                 Metrics.rejectedConnections.incrementAndGet();
-                rejectOverloaded(client);
+                rejectOverloaded(client, tls);
             }
         }
     }
 
-    /** Sends 503 + Retry-After to a client the executor couldn't take, then closes it. */
-    private static void rejectOverloaded(Socket client) {
+    /** Rejects excess connections without running a TLS handshake on the accept loop. */
+    private static void rejectOverloaded(Socket client, boolean tls) {
         try (Socket s = client) {
+            if (tls) {
+                return;
+            }
             s.setSoTimeout(1000);
             OutputStream out = s.getOutputStream();
             HttpResponse.error(503, "Server is busy, please retry shortly")
