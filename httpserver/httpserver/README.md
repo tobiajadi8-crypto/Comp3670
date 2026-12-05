@@ -1,76 +1,108 @@
-# Java Socket HTTP Server: Core Server & Request Parsing (Samuel)
+﻿# Java HTTP Server
 
-Plain Java (11+), no libraries. Only `java.net` sockets and `java.io`/`java.nio`.
+A Java 11+ HTTP server using sockets. No external libraries are needed.
 
 ## Run
+
 ```bash
 javac -d out src/server/*.java
 java -cp out server.HttpServer server.properties
-# open http://localhost:8080
 ```
 
-## Test
-With the server running, in another terminal (needs `curl` and `nc`):
+Open http://localhost:8080 in a browser.
+
+## Tests
+
+With the server running, use `bash tests/run_tests.sh` to test the server. This needs `curl` and `nc`.
+
+Run `bash tests/cache_tests.sh` to test caching with the server running. To test the cache without the server, run:
+
 ```bash
-bash tests/run_tests.sh      # 36 checks: MIME types, traversal, bad input, chunking, concurrency
+javac -d out src/server/*.java tests/FileCacheTest.java
+java -cp out server.FileCacheTest
 ```
-Note: the test site includes a symlink `www/escape_link -> /etc` to prove symlink escapes are blocked.
-Recreate it with `ln -s /etc www/escape_link` if your zip tool drops it (Windows can't do this; that test will just 404).
 
-## Config (`server.properties`)
-| key | default | meaning |
-|---|---|---|
-| `port` | 8080 | listening port |
-| `bind_address` | all interfaces | optional listen address, for example `127.0.0.1` for a local demo |
-| `document_root` | ./www | folder to serve |
-| `chunked_threshold_bytes` | -1 (off) | files larger than this are sent chunked |
-| `tls_keystore` | unset | optional PKCS#12 file for HTTPS (`COMP3670_TLS_PASSWORD` supplies its password) |
+After compiling, run `node tests/methods_test.js` to test methods, caching, ranges, uploads, and access logs.
 
-## Files
-| File | What it does |
-|---|---|
-| `HttpServer` | main(), ServerSocket accept loop, hands each socket to an ExecutorService |
-| `ServerConfig` | loads and validates `server.properties` |
-| `ConnectionHandler` | per-connection loop: parse → handle → write, error handling, request log with timing |
-| `HttpRequestParser` | HTTP/1.1 parser: request line, headers, Content-Length & chunked bodies, size limits |
-| `HttpRequest` / `HttpResponse` | message objects; response streams bodies, supports chunked output |
-| `StaticFileHandler` | GET/HEAD/OPTIONS, MIME types, directory index/listing, path traversal defence |
-| `MimeTypes` | extension → Content-Type |
-| `RequestHandler` | interface so features can wrap the file handler |
-| `CachingHandler` | caching layer around `StaticFileHandler`: ETag/Last-Modified/Cache-Control, 304s, gzip, `/__cache_stats` |
-| `FileCache` / `CachedFile` | in-memory LRU file cache with a byte limit, invalidated when a file changes; hit/miss counters |
-| `CacheConfig` | caching settings from `server.properties` |
+The test site uses `www/escape_link -> /etc` to check that links cannot escape the document root. If the link is missing, recreate it with `ln -s /etc www/escape_link`. On Windows, that test may return 404 instead.
 
-## Caching (Person 4)
-Config keys in `server.properties`:
+## Configuration
 
-| key | default | meaning |
-|---|---|---|
-| `cache_enabled` | true | in-memory LRU cache on/off (for the cache on vs. off experiment) |
-| `cache_max_bytes` | 52428800 | total memory the cache may use |
-| `cache_max_entry_bytes` | 2097152 | bigger files (videos) are streamed, never cached (they still get ETag/304) |
-| `cache_max_age_seconds` | 60 | `Cache-Control: max-age`; 0 sends `no-cache`, so the browser revalidates every time and you see 304s |
-| `conditional_enabled` | true | 304 Not Modified support |
-| `gzip_enabled` | true | gzip text files (over 256 bytes) when the client sends `Accept-Encoding: gzip` |
+Settings are in `server.properties`. These are the defaults if a setting is missing:
 
-**Stats for performance tests:** `curl localhost:8080/__cache_stats` shows hits, misses, hit rate, evictions.
-`curl "localhost:8080/__cache_stats?reset"` zeroes the counters before a test run. Final stats are printed on Ctrl+C.
+- `port`: 8080.
+- `bind_address`: all interfaces. Set to `127.0.0.1` for a local demo.
+- `document_root`: `./www`.
+- `chunked_threshold_bytes`: -1 (disabled). Files larger than this are sent in chunks.
+- `cache_enabled`: true.
+- `cache_max_bytes`: 52428800 bytes.
+- `cache_max_entry_bytes`: 2097152 bytes. Larger files are streamed instead of cached.
+- `cache_max_age_seconds`: 60. Set to 0 to make browsers check cached files each time.
+- `conditional_enabled`: true. Allows 304 responses.
+- `gzip_enabled`: true. Compresses supported text files when requested.
+- `tls_keystore`: unset. Set to a PKCS#12 keystore path to enable HTTPS and supply its password via `COMP3670_TLS_PASSWORD`.
 
-**Tests:** `bash tests/cache_tests.sh` (server running) and
-`javac -d out src/server/*.java tests/FileCacheTest.java && java -cp out server.FileCacheTest` (LRU + threads, no server needed).
+Open `/__cache_stats` to see cache hits and misses. Use `/__cache_stats?reset` to reset the counters. The server also prints the final stats on shutdown.
 
-**Range requests:** requests with a `Range` header skip the cache and go to the normal handler, so 206 support can be added there.
+## Main files
+
+- `HttpServer`: starts the server and accepts connections.
+- `ServerConfig` and `CacheConfig`: load settings.
+- `ConnectionHandler` and `ConnectionExecutors`: handle connections and workers.
+- `HttpRequestParser`, `HttpRequest`, and `HttpResponse`: read requests and write responses.
+- `StaticFileHandler`: serves files and handles uploads and ranges.
+- `CachingHandler`, `FileCache`, and `CachedFile`: cache files and handle conditional requests.
+- `MimeTypes`: maps file extensions to content types.
+- `RequestHandler`: interface for request handlers.
+
+## Protocol behaviour
+
+The server supports HTTP/1.0 and HTTP/1.1. GET returns a file or directory listing. HEAD sends the same headers without the body. Directory URLs without a trailing slash are redirected.
+
+`POST /uploads` accepts form data and saves the raw bytes in a new file under `document_root/uploads`. Request bodies are limited to 10 MiB.
+
+```bash
+curl -d 'name=Alice&message=Hello' http://localhost:8080/uploads
+curl -i -H 'Range: bytes=0-99' http://localhost:8080/media/big.mp4
+```
+
+GET supports a single byte range, including open-ended and suffix ranges. Invalid or multiple ranges are ignored; a range outside the file returns 416. Requests with `If-Range` receive the full file. Range requests bypass the cache.
+
+The server uses ETag and Last-Modified headers for conditional GET and HEAD requests. A 304 response has no body. A request that takes too long returns 408. An idle connection after a completed request is closed.
+
+Access records appear on standard output in Common Log Format:
+
+```text
+IP - - [date:time zone] "request" status bytes
+```
+
+The byte count is the response body sent, without headers or chunk framing. HEAD and 304 responses report zero. If a request cannot be parsed or times out, its request field is `-`. Startup, security, and shutdown messages also appear on standard output.
+
+## Status codes
+
+- 200 OK: the request succeeded.
+- 206 Partial Content: a requested byte range was returned.
+- 301 Moved Permanently: a directory URL needs a trailing slash.
+- 304 Not Modified: the cached file is still valid; there is no body.
+- 400 Bad Request: the request or form content type is invalid.
+- 403 Forbidden: the path is outside the document root or the file cannot be read.
+- 404 Not Found: the resource does not exist.
+- 405 Method Not Allowed: the method is not allowed for the resource.
+- 408 Request Timeout: the request took too long.
+- 413 Content Too Large: the request body exceeds 10 MiB.
+- 416 Range Not Satisfiable: the requested range is outside the file.
+- 500 Internal Server Error: a handler or file operation failed.
+- 501 Not Implemented: the method or transfer encoding is not supported.
+- 505 HTTP Version Not Supported: the HTTP version is not supported.
+
+Errors have HTML pages with a status and description. A 301 response also has a page and a Location header. The server can also return 204 for OPTIONS, 414 for a long request line, 431 for large headers, and 503 when the worker queue is full.
 
 ## Concurrency and persistent connections
 
-Set `threading_model=pool` to use `thread_pool_size` workers and `queue_size` waiting connections.
-The server returns HTTP 503 when the HTTP queue is full. Set `threading_model=per_connection`
-to start a new thread for each accepted connection. A worker owns its socket until the connection closes.
+Set `threading_model=pool` to use `thread_pool_size` workers and `queue_size` waiting connections. Set `threading_model=per_connection` to assign a thread to each accepted connection. A worker owns its socket until the connection closes.
 
-Set `keep_alive=true` to accept multiple requests on a socket. The server enforces
-`keep_alive_timeout_ms` between requests and caps reuse at `keep_alive_max_requests` per connection.
+Set `keep_alive=true` to accept multiple requests on one socket. The server enforces `keep_alive_timeout_ms` between requests and `keep_alive_max_requests` per connection.
 
 ## Performance tests and demo
 
-The [performance guide](perf/README.md) includes the Java load client, benchmark and graph commands,
-the Wireshark capture walkthrough, and the self-signed HTTPS demo.
+The [performance guide](perf/README.md) covers the Java load client, benchmark and graph commands, the Wireshark capture walkthrough, and the self-signed HTTPS demo.

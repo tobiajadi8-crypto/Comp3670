@@ -8,24 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * Parses HTTP/1.1 requests (RFC 9112) straight from a socket's InputStream.
- *
- * Message layout:
- *   request-line   = method SP request-target SP HTTP-version CRLF
- *   header-field   = field-name ":" OWS field-value OWS CRLF   (repeated)
- *   CRLF                                                       (blank line)
- *   [ message body ]   length from Content-Length or chunked encoding
- *
- * Design notes:
- *  - Reads byte-by-byte from a buffered stream and never reads past the end
- *    of the current request, so the next request on a persistent
- *    (keep-alive) connection is left untouched in the stream.
- *  - Every part has a hard size limit, so a malicious or broken client
- *    cannot make the server use unbounded memory.
- *  - Any problem becomes an HttpParseException carrying the right status
- *    code. The parser never crashes the connection thread on bad input.
- */
+/** Parses HTTP requests from a buffered stream and enforces size limits. */
 public class HttpRequestParser {
 
     // Limits (similar in spirit to the defaults of Apache / nginx)
@@ -49,7 +32,6 @@ public class HttpRequestParser {
      *         before sending anything (normal at the end of a keep-alive session).
      */
     public HttpRequest parse() throws IOException, HttpParseException {
-        // ---- 1. Request line --------------------------------------------------
         // RFC 9112 2.2: servers SHOULD ignore at least one empty line before the request line.
         String requestLine;
         int blanks = 0;
@@ -86,8 +68,6 @@ public class HttpRequestParser {
         if (target.isEmpty()) {
             throw new HttpParseException(400, "Empty request target");
         }
-
-        // ---- 2. Headers -------------------------------------------------------
         Map<String, String> headers = new LinkedHashMap<>();
         int count = 0;
         while (true) {
@@ -128,8 +108,6 @@ public class HttpRequestParser {
         if (version.equals("HTTP/1.1") && !headers.containsKey("host")) {
             throw new HttpParseException(400, "HTTP/1.1 request is missing the Host header");
         }
-
-        // ---- 3. Request target -> path + query ------------------------------
         String rawPath;
         String query = null;
         if (target.equals("*")) {
@@ -160,8 +138,6 @@ public class HttpRequestParser {
             rawPath = t;
         }
         String path = rawPath.equals("*") ? "*" : percentDecode(rawPath);
-
-        // ---- 4. Body ----------------------------------------------------------
         byte[] body = readBody(headers);
 
         return new HttpRequest(method, target, path, query, version, headers, body);

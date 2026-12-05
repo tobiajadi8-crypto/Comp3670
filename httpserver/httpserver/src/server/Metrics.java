@@ -10,8 +10,6 @@ public final class Metrics {
 
     private Metrics() {
     }
-
-    // ---- connections ----
     /** Connections currently open (being served or idle in keep-alive). */
     public static final AtomicInteger activeConnections = new AtomicInteger();
     /** Connections accepted since startup. */

@@ -95,9 +95,10 @@ public class HttpServer {
             }
             s.setSoTimeout(1000);
             OutputStream out = s.getOutputStream();
-            HttpResponse.error(503, "Server is busy, please retry shortly")
+            long bytes = HttpResponse.error(503, "Server is busy, please retry shortly")
                     .header("Retry-After", "1")
                     .writeTo(out, "HTTP/1.1", false, false);
+            ConnectionHandler.log(s.getInetAddress().getHostAddress(), "-", 503, bytes);
             out.flush();
         } catch (IOException ignored) {
         }

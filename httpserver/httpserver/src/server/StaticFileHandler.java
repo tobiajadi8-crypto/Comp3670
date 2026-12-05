@@ -3,6 +3,7 @@ package server;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.ByteArrayInputStream;
+import java.io.FilterInputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
@@ -15,20 +16,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * Serves files from the document root for GET and HEAD.
- *
- * Path traversal defence works in three layers, so one mistake doesn't open the hole:
- *   1. Reject any ".." segment, backslash or drive letter in the decoded path.
- *   2. Resolve + normalize against the root and check the result is still inside it.
- *   3. Resolve symbolic links (toRealPath) and check again, so a symlink inside
- *      www/ that points to /etc can't be used to escape.
- * The check runs on the DECODED path, so tricks like /%2e%2e/%2e%2e/etc/passwd
- * are caught too.
- */
+/** Serves files and checks paths to keep requests inside the document root. */
 public class StaticFileHandler implements RequestHandler {
 
-    private static final String ALLOW = "GET, HEAD, OPTIONS";
+    private static final String ALLOW = "GET, HEAD, POST, OPTIONS";
 
     private final Path root;
     private final long chunkedThreshold;
@@ -44,6 +35,9 @@ public class StaticFileHandler implements RequestHandler {
 
         if (method.equals("OPTIONS")) {
             return new HttpResponse(204).header("Allow", ALLOW);
+        }
+        if (method.equals("POST")) {
+            return handlePost(req);
         }
         if (!method.equals("GET") && !method.equals("HEAD")) {
             if (isKnownMethod(method)) {
@@ -74,9 +68,9 @@ public class StaticFileHandler implements RequestHandler {
                     }
                     return HttpResponse.error(301, "Moved to " + location).header("Location", location);
                 }
-                Path index = file.resolve("index.html");
-                if (Files.isRegularFile(index)) {
-                    return serveFile(index);
+                Path index = resolveSafely(req.getPath() + "index.html");
+                if (index != null && Files.isRegularFile(index)) {
+                    return serveFile(index, req);
                 }
                 return directoryListing(file, req.getPath());
             }
@@ -86,7 +80,9 @@ public class StaticFileHandler implements RequestHandler {
             if (!Files.isReadable(file)) {
                 return HttpResponse.error(403, "The file is not readable");
             }
-            return serveFile(file);
+            return serveFile(file, req);
+        } catch (SecurityException e) {
+            return HttpResponse.error(403, "Access outside the document root is not allowed");
         } catch (IOException e) {
             System.err.println("[error] I/O error serving " + req.getPath() + ": " + e.getMessage());
             return HttpResponse.error(500, "Error reading the file");
@@ -139,11 +135,90 @@ public class StaticFileHandler implements RequestHandler {
         }
     }
 
-    private HttpResponse serveFile(Path file) throws IOException {
+    private HttpResponse handlePost(HttpRequest req) {
+        if (!req.getPath().equals("/uploads")) {
+            return HttpResponse.error(405, "POST is only supported at /uploads").header("Allow", "GET, HEAD, OPTIONS");
+        }
+        String type = req.getHeader("content-type");
+        if (type == null || !type.toLowerCase(java.util.Locale.ROOT).startsWith("application/x-www-form-urlencoded")) {
+            return HttpResponse.error(400, "Expected application/x-www-form-urlencoded form data");
+        }
+        try {
+            Path uploads = root.resolve("uploads");
+            Files.createDirectories(uploads);
+            if (!uploads.toRealPath().startsWith(root) || Files.isSymbolicLink(uploads)) {
+                return HttpResponse.error(403, "Invalid uploads directory");
+            }
+            Path saved = Files.createTempFile(uploads, "form-", ".txt");
+            Files.write(saved, req.getBody());
+            String message = "<!DOCTYPE html><html><head><title>Form received</title></head><body><h1>Form received</h1><p>Saved as "
+                    + HttpResponse.escapeHtml(saved.getFileName().toString()) + "</p></body></html>";
+            return new HttpResponse(200).body(message.getBytes(StandardCharsets.UTF_8), "text/html; charset=utf-8");
+        } catch (IOException | SecurityException e) {
+            return HttpResponse.error(500, "Could not save the form");
+        }
+    }
+
+    private HttpResponse serveFile(Path file, HttpRequest req) throws IOException {
         long size = Files.size(file);
+        // Without a validator check, a conditional range must fall back to a full representation.
+        String range = req.getMethod().equals("GET") && req.getHeader("if-range") == null ? req.getHeader("range") : null;
+        if (range != null && range.matches("bytes=\\d*-\\d*")) {
+            String[] parts = range.substring(6).split("-", -1);
+            try {
+                long start, end;
+                if (parts[0].isEmpty()) {
+                    long suffix = Long.parseLong(parts[1]);
+                    start = Math.max(0, size - suffix);
+                    end = size - 1;
+                } else {
+                    start = Long.parseLong(parts[0]);
+                    end = parts[1].isEmpty() ? size - 1 : Math.min(size - 1, Long.parseLong(parts[1]));
+                }
+                if (start >= size || start > end) {
+                    return HttpResponse.error(416, "Requested range is not satisfiable").header("Content-Range", "bytes */" + size);
+                }
+                InputStream stream = Files.newInputStream(file);
+                try {
+                    long remaining = start;
+                    while (remaining > 0) {
+                        long skipped = stream.skip(remaining);
+                        if (skipped == 0) {
+                            if (stream.read() < 0) throw new IOException("File shortened");
+                            skipped = 1;
+                        }
+                        remaining -= skipped;
+                    }
+                } catch (IOException e) {
+                    stream.close();
+                    throw e;
+                }
+                final long length = end - start + 1;
+                InputStream limited = new FilterInputStream(stream) {
+                    long left = length;
+                    @Override public int read() throws IOException {
+                        if (left == 0) return -1;
+                        int b = in.read();
+                        if (b >= 0) left--;
+                        return b;
+                    }
+                    @Override public int read(byte[] b, int off, int len) throws IOException {
+                        if (left == 0) return -1;
+                        int n = in.read(b, off, (int) Math.min(len, left));
+                        if (n > 0) left -= n;
+                        return n;
+                    }
+                };
+                return new HttpResponse(206).body(limited, length, MimeTypes.forFileName(file.getFileName().toString()))
+                        .header("Accept-Ranges", "bytes").header("Content-Range", "bytes " + start + "-" + end + "/" + size);
+            } catch (NumberFormatException ignored) {
+                // Ignore malformed ranges.
+            }
+        }
         InputStream in = Files.newInputStream(file);
         HttpResponse res = new HttpResponse(200)
                 .body(in, size, MimeTypes.forFileName(file.getFileName().toString()))
+                .header("Accept-Ranges", "bytes")
                 .header("Last-Modified", DateTimeFormatter.RFC_1123_DATE_TIME.format(
                         Files.getLastModifiedTime(file).toInstant().atZone(ZoneOffset.UTC)));
         if (chunkedThreshold >= 0 && size > chunkedThreshold) {

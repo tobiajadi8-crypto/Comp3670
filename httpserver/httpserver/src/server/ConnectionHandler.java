@@ -3,11 +3,15 @@ package server;
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.IOException;
+import java.io.FilterInputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.Socket;
 import java.net.SocketTimeoutException;
 import java.util.Set;
+import java.util.Locale;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 
 /**
  * Handles one client connection: read request -> handle -> write response,
@@ -25,8 +29,6 @@ public class ConnectionHandler implements Runnable {
     private final int maxRequests;
     /** Every live handler, so HttpServer.stop() can reach them. Null when used standalone. */
     private final Set<ConnectionHandler> liveConnections;
-
-    /** Number of requests answered on this connection so far. */
     private int requestCount = 0;
     /** True while blocked waiting for the next request (safe to close on shutdown). */
     private volatile boolean idle = false;
@@ -54,15 +56,11 @@ public class ConnectionHandler implements Runnable {
         this.maxRequests = maxRequests;
         this.liveConnections = liveConnections;
     }
-
-    /** Adds this connection to the server's open-connection set when it's accepted. */
     void register() {
         if (liveConnections != null) {
             liveConnections.add(this);
         }
     }
-
-    /** Called when the connection ends, or when the executor refuses it. */
     void unregister() {
         if (liveConnections != null) {
             liveConnections.remove(this);
@@ -71,19 +69,19 @@ public class ConnectionHandler implements Runnable {
 
     @Override
     public void run() {
-        String client = socket.getRemoteSocketAddress().toString();
+        String client = socket.getInetAddress().getHostAddress();
         Metrics.activeConnections.incrementAndGet();
         try (Socket s = socket) {
             s.setSoTimeout(READ_TIMEOUT_MS);
             s.setTcpNoDelay(true);
-            InputStream in = new BufferedInputStream(s.getInputStream());
+            CountingInputStream in = new CountingInputStream(new BufferedInputStream(s.getInputStream()));
             OutputStream out = new BufferedOutputStream(s.getOutputStream());
             HttpRequestParser parser = new HttpRequestParser(in);
 
             boolean keepGoing = true;
             while (keepGoing) {
                 HttpRequest req;
-                long start;
+                long before = in.count;
                 idle = true;
                 try {
                     if (shuttingDown && requestCount > 0) {
@@ -95,19 +93,23 @@ public class ConnectionHandler implements Runnable {
                     // Bad input: answer with the right error code, then close.
                     // After a framing error we can't trust where the next request starts.
                     idle = false;
-                    log(client, "<bad request>", e.getStatusCode(), System.nanoTime(), e.getMessage());
-                    HttpResponse.error(e.getStatusCode(), e.getMessage())
+                    long bytes = HttpResponse.error(e.getStatusCode(), e.getMessage())
                             .writeTo(out, "HTTP/1.1", false, false);
+                    log(client, "-", e.getStatusCode(), bytes);
                     return;
                 } catch (SocketTimeoutException e) {
-                    return; // client went quiet (idle timeout); just close
+                    if (!shuttingDown && (requestCount == 0 || in.count > before)) {
+                        long bytes = HttpResponse.error(408, "Request timed out")
+                                .writeTo(out, "HTTP/1.1", false, false);
+                        log(client, "-", 408, bytes);
+                    }
+                    return;
                 } finally {
                     idle = false;
                 }
                 if (req == null) {
                     return; // client closed the connection
                 }
-                start = System.nanoTime();
                 requestCount++;
                 Metrics.totalRequests.incrementAndGet();
                 if (requestCount > 1) {
@@ -135,8 +137,8 @@ public class ConnectionHandler implements Runnable {
                 }
 
                 boolean isHead = req.getMethod().equals("HEAD");
-                res.writeTo(out, req.getVersion(), isHead, keepGoing);
-                log(client, req + " [req " + requestCount + " on conn]", res.getStatus(), start, null);
+                long bytes = res.writeTo(out, req.getVersion(), isHead, keepGoing);
+                log(client, req.toString(), res.getStatus(), bytes);
 
                 // From now on, the wait for the next request is the idle timeout
                 s.setSoTimeout(keepAliveTimeoutMs);
@@ -148,8 +150,6 @@ public class ConnectionHandler implements Runnable {
             unregister();
         }
     }
-
-    /** Decides if the connection stays open after this response. */
     protected boolean shouldKeepAlive(HttpRequest req, HttpResponse res) {
         return keepAliveEnabled
                 && !shuttingDown
@@ -165,8 +165,6 @@ public class ConnectionHandler implements Runnable {
             forceClose();
         }
     }
-
-    /** Closes the socket immediately, whatever the connection is doing. */
     void forceClose() {
         try {
             socket.close();
@@ -174,9 +172,26 @@ public class ConnectionHandler implements Runnable {
         }
     }
 
-    private static void log(String client, String what, int status, long startNanos, String note) {
-        double ms = (System.nanoTime() - startNanos) / 1_000_000.0;
-        System.out.printf("[%s] %s -> %d (%.2f ms)%s%n", client, what, status, ms,
-                note == null ? "" : " " + note);
+    static synchronized void log(String client, String request, int status, long bytes) {
+        String safe = request.replace("\\", "\\\\").replace("\"", "\\\"")
+                .replaceAll("[\\x00-\\x1f\\x7f]", "?");
+        String time = DateTimeFormatter.ofPattern("dd/MMM/yyyy:HH:mm:ss Z", Locale.US)
+                .format(ZonedDateTime.now());
+        System.out.printf("%s - - [%s] \"%s\" %d %d%n", client, time, safe, status, bytes);
+    }
+
+    private static final class CountingInputStream extends FilterInputStream {
+        long count;
+        CountingInputStream(InputStream in) { super(in); }
+        @Override public int read() throws IOException {
+            int b = in.read();
+            if (b >= 0) count++;
+            return b;
+        }
+        @Override public int read(byte[] b, int off, int len) throws IOException {
+            int n = in.read(b, off, len);
+            if (n > 0) count += n;
+            return n;
+        }
     }
 }
