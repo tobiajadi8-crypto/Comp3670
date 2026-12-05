@@ -159,12 +159,9 @@ public class HttpResponse {
     public static String reasonPhrase(int status) {
         switch (status) {
             case 200: return "OK";
-<<<<<<< HEAD
             case 201: return "Created";
-=======
             case 206: return "Partial Content";
             case 416: return "Range Not Satisfiable";
->>>>>>> origin/main
             case 204: return "No Content";
             case 301: return "Moved Permanently";
             case 304: return "Not Modified";
