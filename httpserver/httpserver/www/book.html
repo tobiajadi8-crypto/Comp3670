@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="default">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Book a car service appointment with AutoCare Pro or track your vehicle repair status online.">
+    <meta name="keywords" content="book car service Windsor, track car repair, auto appointment">
+    <meta name="author" content="AutoCare Pro">
+    <meta property="og:title" content="Book a Car Service — AutoCare Pro">
+    <meta property="og:description" content="Book your car service appointment online and track your vehicle status.">
+    <meta property="og:type" content="website">
+    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+    <title>Book &amp; Track — AutoCare Pro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/global.css">
+</head>
+<body>
+
+<!-- ── Navigation ── -->
+<nav class="main-nav" role="navigation">
+    <div class="nav-inner">
+        <a href="/index.html" class="nav-logo">AutoCare<span>Pro</span></a>
+        <div class="nav-links" id="navLinks">
+            <a href="/index.html"          class="nav-link">Home</a>
+            <a href="/services.html" class="nav-link">Services</a>
+            <a href="/about.html"    class="nav-link">About</a>
+            
+            
+        </div>
+        <div class="flex-gap">
+            <div class="theme-switcher">
+                <button class="theme-trigger" title="Change theme" aria-label="Change theme"></button>
+                <div class="theme-palette">
+                    <button class="theme-btn" data-theme="default"><span class="swatch"></span><span class="swatch-label">Default</span></button>
+                    <button class="theme-btn" data-theme="dark"><span class="swatch"></span><span class="swatch-label">Dark</span></button>
+                    <button class="theme-btn" data-theme="spring"><span class="swatch"></span><span class="swatch-label">Spring</span></button>
+                    <button class="theme-btn" data-theme="summer"><span class="swatch"></span><span class="swatch-label">Summer</span></button>
+                    <button class="theme-btn" data-theme="fall"><span class="swatch"></span><span class="swatch-label">Fall</span></button>
+                    <button class="theme-btn" data-theme="winter"><span class="swatch"></span><span class="swatch-label">Winter</span></button>
+                </div>
+            </div>
+                        
+                    </div>
+        <div class="nav-hamburger" id="navHamburger"><span></span><span></span><span></span></div>
+    </div>
+</nav>
+
+<div class="container" style="padding-top:32px;padding-bottom:64px;">
+    <a href="/index.html" class="back-link">← Back to Home</a>
+    <div style="margin:16px 0 28px;">
+        <h1>Book or Track a Service</h1>
+    </div>
+
+    <!-- Tabs: Book Appointment | Track Status -->
+    <div class="tabs" style="max-width:560px;margin-bottom:28px;">
+        <button class="tab active"
+                id="tabBook" onclick="switchTab('book')">
+            Book Appointment
+        </button>
+        <button class="tab "
+                id="tabTrack" onclick="switchTab('track')">
+            Track Status
+        </button>
+    </div>
+
+    <!-- ══ BOOKING TAB ══════════════════════════════════════ -->
+    <div id="viewBook" style="max-width:700px;">
+
+        
+        
+        <!-- Booking Form -->
+        <div class="card">
+            <h2 style="margin-bottom:4px;">Book a Service Appointment</h2>
+            <p style="font-size:14px;color:var(--text-muted);margin-bottom:28px;">
+                Fill out the form below to schedule your car service.
+            </p>
+
+            <form id="bookingForm" novalidate>
+                
+                <!-- Customer Information -->
+                <h3 style="font-size:1rem;margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+                    Customer Information
+                </h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Full Name *</label>
+                        <input type="text" name="cust_name" id="cust_name"
+                               placeholder="John Doe"
+                               value="">
+                    </div>
+                    <div class="form-group">
+                        <label>Email *</label>
+                        <input type="email" name="cust_email" id="cust_email"
+                               placeholder="john@example.com"
+                               value="">
+                    </div>
+                </div>
+                <div class="form-group" style="max-width:320px;">
+                    <label>Phone Number *</label>
+                    <input type="tel" name="cust_phone" id="cust_phone"
+                           placeholder="(555) 123-4567">
+                </div>
+
+                <!-- Vehicle Information -->
+                <h3 style="font-size:1rem;margin:24px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+                    Vehicle Information
+                </h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Car Make *</label>
+                        <input type="text" name="car_make" id="car_make" placeholder="Toyota">
+                    </div>
+                    <div class="form-group">
+                        <label>Car Model *</label>
+                        <input type="text" name="car_model" id="car_model" placeholder="Camry">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Year *</label>
+                        <input type="text" name="car_year" id="car_year" placeholder="2020">
+                    </div>
+                    <div class="form-group">
+                        <label>License Plate *</label>
+                        <input type="text" name="car_plate" id="car_plate" placeholder="ABC-1234">
+                    </div>
+                </div>
+
+                <!-- Service Details -->
+                <h3 style="font-size:1rem;margin:24px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+                    Service Details
+                </h3>
+                <div class="form-group">
+                    <label>Type of Service *</label>
+                    <select name="service_type" id="service_type" onchange="updateQuote()">
+                        <option value="">Loading services…</option>
+                    </select>
+                </div>
+
+                <!-- Live price estimate shown after service selection -->
+                <div id="quoteBox" style="display:none;" class="alert alert-info">
+                    <strong>Estimated Cost:</strong> <span id="quoteText"></span>
+                    <span style="font-size:12px;margin-left:6px;">(confirmed at shop)</span>
+                </div>
+
+                <div class="form-group">
+                    <label>Problem Description</label>
+                    <textarea name="problem_desc"
+                              placeholder="Describe any specific issues or concerns..."></textarea>
+                </div>
+
+                <!-- Date + Time -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Preferred Date *</label>
+                        <input type="date" name="appt_date" id="appt_date"
+                               min="2026-12-05"
+                               onchange="enableTimeSlots()">
+                    </div>
+                    <div class="form-group">
+                        <label>Preferred Time Slot *</label>
+                        <select name="appt_time" id="appt_time" disabled>
+                            <option value="">Select a date first</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="margin-top:24px;">
+                    <button type="submit" class="btn btn-primary btn-full btn-lg">
+                        Book Appointment
+                    </button>
+                </div>
+            </form>
+        </div>
+            </div>
+
+    <!-- ══ TRACK STATUS TAB ══════════════════════════════════ -->
+    <div id="viewTrack" style="max-width:600px;display:none">
+        <div class="card">
+            <h2 style="margin-bottom:4px;">Track Your Vehicle</h2>
+            <p style="font-size:14px;color:var(--text-muted);margin-bottom:20px;">
+                Enter your tracking code to see your vehicle's current repair status.
+            </p>
+            <div style="display:flex;gap:12px;">
+                <input type="text" id="trackCodeInput"
+                       placeholder="e.g. AC123456"
+                       style="flex:1;text-transform:uppercase;"
+                       value=""
+                       onkeydown="if(event.key==='Enter')trackVehicle()">
+                <button class="btn btn-primary" onclick="trackVehicle()">Track</button>
+            </div>
+            <div id="trackResult" style="margin-top:20px;"></div>
+        </div>
+    </div>
+</div>
+
+<footer class="main-footer" role="contentinfo">
+    <div class="container">
+        <div class="footer-grid">
+            <div>
+                <div class="footer-logo">AutoCare<span style="color:var(--accent2)">Pro</span></div>
+                <p style="font-size:14px;margin-top:8px;max-width:260px;">Professional car service &amp; repair. Keeping Windsor moving since 2018.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Services</h4>
+                <a href="/services.html">Oil Change</a>
+                <a href="/services.html">Tire Services</a>
+                <a href="/services.html">Brake Repair</a>
+                <a href="/services.html">Engine Diagnostics</a>
+                <a href="/services.html">View All</a>
+            </div>
+            <div class="footer-col">
+                <h4>Company</h4>
+                <a href="/about.html">About Us</a>
+                
+                
+                
+            </div>
+            <div class="footer-col">
+                <h4>Customers</h4>
+                <a href="/book.html">Book a Service</a>
+                <a href="/book.html?tab=track">Track Your Vehicle</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>&copy; 2026 AutoCare Pro. All rights reserved.</span>
+            <span>A fictional business &middot; front end from the AutoCare Pro portfolio project by Chinwike Nwokeabia &middot; served by the COMP-3670 Group 19 Java HTTP server</span>
+        </div>
+    </div>
+</footer>
+<!-- ── Background Music Player ───────────────────────────────
+     Plays ambient-music.mp3 on loop. Fixed bottom-right corner.
+     User can play/pause and adjust volume. State remembered
+     across page loads via localStorage.
+     The audio file lives at: images/ambient-music.mp3
+     Replace that file with any MP3 to change the background music.
+──────────────────────────────────────────────────────────── -->
+<audio id="bgMusic" loop preload="none">
+    <!-- src is set by JS below so it works from any page depth -->
+    <source id="bgMusicSrc" src="" type="audio/mpeg">
+</audio>
+
+<div class="music-player paused" id="musicPlayer">
+    <span class="music-note">🎵</span>
+    <button class="music-btn" id="musicBtn" onclick="toggleMusic()" title="Play/pause background music">
+        ▶
+    </button>
+    <span class="music-label" id="musicLabel">Background Music</span>
+    <input type="range" class="music-vol" id="musicVol"
+           min="0" max="1" step="0.05" value="0.3"
+           oninput="setVolume(this.value)"
+           title="Volume">
+</div>
+
+<script>
+/* ── Background Music Controller ─────────────────────────── */
+const bgMusic    = document.getElementById('bgMusic');
+const bgMusicSrc = document.getElementById('bgMusicSrc');
+const musicBtn   = document.getElementById('musicBtn');
+const musicPlayer = document.getElementById('musicPlayer');
+const musicVol   = document.getElementById('musicVol');
+
+// ── Audio path (relative to site root, works from any depth) ──
+bgMusicSrc.src = '/images/ambient-music.mp3';
+bgMusic.load();
+
+// ── Restore saved volume ──────────────────────────────────────
+const savedVol = localStorage.getItem('ac_music_vol');
+if (savedVol !== null) {
+    bgMusic.volume = parseFloat(savedVol);
+    musicVol.value = savedVol;
+} else {
+    bgMusic.volume = 0.3;
+}
+
+// ── Restore playing state across page navigations ─────────────
+const wasPlaying = localStorage.getItem('ac_music_playing') === 'true';
+if (wasPlaying) {
+    bgMusic.play().catch(() => {});
+    musicBtn.textContent = '⏸';
+    musicPlayer.classList.remove('paused');
+}
+
+/** Toggle play / pause */
+function toggleMusic() {
+    if (bgMusic.paused) {
+        bgMusic.play().then(() => {
+            musicBtn.textContent = '⏸';
+            musicPlayer.classList.remove('paused');
+            localStorage.setItem('ac_music_playing', 'true');
+        }).catch(() => {
+            // Autoplay blocked — just update UI
+            musicBtn.textContent = '▶';
+        });
+    } else {
+        bgMusic.pause();
+        musicBtn.textContent = '▶';
+        musicPlayer.classList.add('paused');
+        localStorage.setItem('ac_music_playing', 'false');
+    }
+}
+
+/** Set volume and save preference */
+function setVolume(val) {
+    bgMusic.volume = parseFloat(val);
+    localStorage.setItem('ac_music_vol', val);
+}
+</script>
+</body>
+</html>
+<script src="/js/main.js"></script>
+<script src="/js/book.js"></script>
+</body>
+</html>

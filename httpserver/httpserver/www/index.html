@@ -1,5 +1,224 @@
 <!DOCTYPE html>
-<html><head><meta charset="utf-8"><title>Java Socket Server</title>
-<link rel="stylesheet" href="/css/style.css"></head>
-<body><h1>It works!</h1><p>Served by our Java socket HTTP server.</p>
-<img src="/img/logo.png" alt="logo" width="64"><script src="/js/app.js"></script></body></html>
+<html lang="en" data-theme="default">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AutoCare Pro — Professional car service & repair in Windsor, Ontario.">
+    <meta name="keywords" content="auto care, car repair, oil change, tire rotation, mechanic, Windsor, Ontario">
+    <meta name="author" content="AutoCare Pro">
+    <meta property="og:title" content="AutoCare Pro — Professional Car Service &amp; Repair">
+    <meta property="og:description" content="Windsor's trusted car service centre. Book appointments, track repairs, get transparent pricing.">
+    <meta property="og:type" content="website">
+    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+    <title>AutoCare Pro — Professional Car Service &amp; Repair</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/global.css">
+</head>
+<body>
+
+<nav class="main-nav">
+    <div class="nav-inner">
+        <a href="/index.html" class="nav-logo">AutoCare<span>Pro</span></a>
+        <div class="nav-links" id="navLinks">
+            <a href="/index.html"          class="nav-link active">Home</a>
+            <a href="/services.html" class="nav-link">Services</a>
+            <a href="/about.html"    class="nav-link">About</a>
+            
+            
+        </div>
+        <div class="flex-gap">
+            <div class="theme-switcher">
+                <button class="theme-trigger" title="Change theme" aria-label="Change theme"></button>
+                <div class="theme-palette">
+                    <button class="theme-btn" data-theme="default"><span class="swatch"></span><span class="swatch-label">Default</span></button>
+                    <button class="theme-btn" data-theme="dark"><span class="swatch"></span><span class="swatch-label">Dark</span></button>
+                    <button class="theme-btn" data-theme="spring"><span class="swatch"></span><span class="swatch-label">Spring</span></button>
+                    <button class="theme-btn" data-theme="summer"><span class="swatch"></span><span class="swatch-label">Summer</span></button>
+                    <button class="theme-btn" data-theme="fall"><span class="swatch"></span><span class="swatch-label">Fall</span></button>
+                    <button class="theme-btn" data-theme="winter"><span class="swatch"></span><span class="swatch-label">Winter</span></button>
+                </div>
+            </div>
+                            
+                        <a href="/book.html" class="btn btn-primary">Book Now</a>
+        </div>
+        <div class="nav-hamburger" id="navHamburger"><span></span><span></span><span></span></div>
+    </div>
+</nav>
+
+<section style="min-height:400px;background:#1a1a1a;display:flex;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden;">
+    <img src="/images/hero-garage.jpg" alt="AutoCare Pro professional garage"
+         style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.35;">
+    <div style="position:relative;z-index:1;padding:60px 24px;" class="fade-in">
+        <h1 style="color:white;font-size:clamp(2rem,5vw,3.5rem);margin-bottom:12px;">AutoCare Pro</h1>
+        <p style="color:rgba(255,255,255,0.75);font-size:1.1rem;max-width:480px;margin:0 auto 28px;">Professional Car Service &amp; Repair in Windsor, Ontario</p>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+            <a href="/book.html" class="btn btn-primary btn-lg">Book an Appointment</a>
+            <a href="/services.html"  class="btn btn-lg" style="background:rgba(255,255,255,0.12);color:white;border:1px solid rgba(255,255,255,0.25);">View Services</a>
+        </div>
+    </div>
+</section>
+
+<section style="background:var(--surface);border-bottom:1px solid var(--border);padding:32px 0;">
+    <div class="container">
+        <div class="stats-grid stagger">
+            <div class="stat-card"><div><div class="stat-num">5,000+</div><div class="stat-label">Cars Serviced</div></div></div>
+            <div class="stat-card"><div><div class="stat-num">20+</div><div class="stat-label">Services Offered</div></div></div>
+            <div class="stat-card"><div><div class="stat-num">4.9★</div><div class="stat-label">Customer Rating</div></div></div>
+            <div class="stat-card"><div><div class="stat-num">6+</div><div class="stat-label">Years in Business</div></div></div>
+        </div>
+    </div>
+</section>
+
+
+<section class="section">
+    <div class="container">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;">
+            <div>
+                <h2 class="section-title" style="margin-bottom:16px;">Welcome to AutoCare Pro</h2>
+                <p style="font-size:1rem;line-height:1.8;margin-bottom:24px;">
+                    Windsor's trusted car service centre. Book appointments online, track your repair in real time, and get back on the road faster.
+                </p>
+                <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                    <a href="/book.html" class="btn btn-primary btn-lg">Book a Service</a>
+                    <a href="/book.html?tab=track" class="btn btn-secondary btn-lg">Track Your Vehicle</a>
+                </div>
+                <p style="font-size:13px;color:var(--text-muted);margin-top:14px;">Already have a tracking code? <a href="/book.html?tab=track" style="color:var(--accent2);">Track your vehicle →</a></p>
+            </div>
+            <div class="card" style="padding:28px;">
+                <h3 style="margin-bottom:20px;font-size:1rem;">What you can do online</h3>
+                <div style="display:flex;flex-direction:column;gap:14px;">
+                    <div style="display:flex;gap:12px;align-items:flex-start;">
+                        <div><strong style="font-size:14px;">Book appointments online</strong><p style="font-size:13px;margin:0;">Schedule service in under 2 minutes, any time.</p></div>
+                    </div>
+                    <div style="display:flex;gap:12px;align-items:flex-start;">
+                        <div><strong style="font-size:14px;">Track your vehicle</strong><p style="font-size:13px;margin:0;">See real-time repair status with your tracking code.</p></div>
+                    </div>
+                    <div style="display:flex;gap:12px;align-items:flex-start;">
+                        <div><strong style="font-size:14px;">Transparent pricing</strong><p style="font-size:13px;margin:0;">See the estimated cost as soon as you pick a service.</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<section class="section" style="background:var(--surface2);">
+    <div class="container">
+        <div class="flex-between mb-32">
+            <div><h2 class="section-title">Our Services</h2><p class="section-sub">Quality work at transparent prices</p></div>
+            <a href="/services.html" class="btn btn-secondary">View All 20 →</a>
+        </div>
+        <div class="grid-3 stagger">
+                        <div class="card card-hover">
+                <h3 style="margin-bottom:6px;">Oil Change</h3>
+                <p style="font-size:13px;margin-bottom:12px;">Full synthetic or conventional oil + filter replacement.</p>
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font-weight:700;color:var(--accent2);">$50–$80</span>
+                    <span class="badge badge-gray">30–45 min</span>
+                </div>
+            </div>
+                        <div class="card card-hover">
+                <h3 style="margin-bottom:6px;">Tire Rotation</h3>
+                <p style="font-size:13px;margin-bottom:12px;">Extend tire life with proper rotation between axles.</p>
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font-weight:700;color:var(--accent2);">$40–$60</span>
+                    <span class="badge badge-gray">30 min</span>
+                </div>
+            </div>
+                        <div class="card card-hover">
+                <h3 style="margin-bottom:6px;">Brake Inspection</h3>
+                <p style="font-size:13px;margin-bottom:12px;">Full brake system inspection; pads, rotors, fluid.</p>
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font-weight:700;color:var(--accent2);">$50–$100</span>
+                    <span class="badge badge-gray">45 min</span>
+                </div>
+            </div>
+                        <div class="card card-hover">
+                <h3 style="margin-bottom:6px;">Battery Replacement</h3>
+                <p style="font-size:13px;margin-bottom:12px;">Test &amp; replace battery; check charging system.</p>
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font-weight:700;color:var(--accent2);">$100–$200</span>
+                    <span class="badge badge-gray">30 min</span>
+                </div>
+            </div>
+                        <div class="card card-hover">
+                <h3 style="margin-bottom:6px;">Engine Diagnostic</h3>
+                <p style="font-size:13px;margin-bottom:12px;">Full OBD-II scan and diagnosis report.</p>
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font-weight:700;color:var(--accent2);">$80–$150</span>
+                    <span class="badge badge-gray">1–2 hrs</span>
+                </div>
+            </div>
+                        <div class="card card-hover">
+                <h3 style="margin-bottom:6px;">Full Vehicle Inspection</h3>
+                <p style="font-size:13px;margin-bottom:12px;">100-point safety inspection with digital report.</p>
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font-weight:700;color:var(--accent2);">$50–$100</span>
+                    <span class="badge badge-gray">1 hr</span>
+                </div>
+            </div>
+                    </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="text-center mb-32"><h2 class="section-title">Why AutoCare Pro?</h2></div>
+        <div class="grid-3 stagger">
+            <div class="text-center"><h3 style="margin-bottom:8px;">Fast Turnaround</h3><p style="font-size:14px;">Most services completed same-day.</p></div>
+            <div class="text-center"><h3 style="margin-bottom:8px;">Transparent Pricing</h3><p style="font-size:14px;">No hidden fees. Full quote before work begins.</p></div>
+            <div class="text-center"><h3 style="margin-bottom:8px;">Online Tracking</h3><p style="font-size:14px;">Track your vehicle's status in real-time.</p></div>
+        </div>
+    </div>
+</section>
+
+<section style="background:var(--surface2);padding:40px 0;">
+    <div class="container">
+        <div class="flex-between mb-24"><div><h2 class="section-title">Find Us</h2><p>123 Auto Drive, Windsor, Ontario N9A 1A1</p></div></div>
+        <div style="border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);">
+            <iframe src="https://www.openstreetmap.org/export/embed.html?bbox=-83.0800%2C42.2900%2C-83.0500%2C42.3200&amp;layer=mapnik&amp;marker=42.3050%2C-83.0660"
+                width="100%" height="280" style="border:0;display:block;" loading="lazy" title="AutoCare Pro Location"></iframe>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container text-center">
+        <h2 class="section-title" style="margin-bottom:12px;">Ready to Book?</h2>
+        <p style="margin-bottom:28px;">Schedule your service appointment online in under 2 minutes.</p>
+        <a href="/book.html" class="btn btn-primary btn-lg">Book an Appointment</a>
+    </div>
+</section>
+
+<footer class="main-footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div>
+                <div class="footer-logo">AutoCare<span style="color:var(--accent2)">Pro</span></div>
+                <p style="font-size:14px;margin-top:8px;max-width:260px;">Professional car service &amp; repair. Keeping Windsor moving since 2018.</p>
+            </div>
+            <div class="footer-col"><h4>Services</h4><a href="/services.html">Oil Change</a><a href="/services.html">Tire Services</a><a href="/services.html">View All</a></div>
+            <div class="footer-col"><h4>Company</h4><a href="/about.html">About Us</a></div>
+            <div class="footer-col">
+                <h4>Customers</h4>
+                <a href="/book.html">Book a Service</a>
+                <a href="/book.html?tab=track">Track Your Vehicle</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>&copy; 2026 AutoCare Pro. All rights reserved.</span>
+            <span>A fictional business &middot; front end from the AutoCare Pro portfolio project by Chinwike Nwokeabia &middot; served by the COMP-3670 Group 19 Java HTTP server</span>
+        </div>
+    </div>
+</footer>
+
+<script src="/js/main.js"></script>
+<script>
+    if (!localStorage.getItem('autocareTheme')) {
+        ThemeManager.apply('winter');
+    }
+</script>
+</body>
+</html>

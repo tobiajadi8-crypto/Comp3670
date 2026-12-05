@@ -145,9 +145,18 @@ public class HttpServer {
         }
         System.out.println("[cache] " + cacheConfig);
         // Caching layer wraps the static file handler (see CachingHandler)
-        CachingHandler handler = new CachingHandler(new StaticFileHandler(config), cacheConfig);
+        CachingHandler cache = new CachingHandler(new StaticFileHandler(config), cacheConfig);
         Runtime.getRuntime().addShutdownHook(new Thread(() ->
-                System.out.print("[cache] final stats:\n" + handler.getCache().statsText())));
+                System.out.print("[cache] final stats:\n" + cache.getCache().statsText())));
+        // Website API (/api/...) sits in front of the cache; everything else goes to the cache
+        RequestHandler handler;
+        try {
+            handler = new ApiHandler(cache, Paths.get("data"));
+        } catch (IOException e) {
+            System.err.println("Could not load API data from ./data: " + e.getMessage());
+            System.exit(1);
+            return;
+        }
         ExecutorService executor = ConnectionExecutors.create(config);
 
         HttpServer server = new HttpServer(config, handler, executor);

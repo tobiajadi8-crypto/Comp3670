@@ -159,6 +159,7 @@ public class HttpResponse {
     public static String reasonPhrase(int status) {
         switch (status) {
             case 200: return "OK";
+            case 201: return "Created";
             case 206: return "Partial Content";
             case 416: return "Range Not Satisfiable";
             case 204: return "No Content";
@@ -171,6 +172,7 @@ public class HttpResponse {
             case 408: return "Request Timeout";
             case 413: return "Content Too Large";
             case 414: return "URI Too Long";
+            case 415: return "Unsupported Media Type";
             case 431: return "Request Header Fields Too Large";
             case 500: return "Internal Server Error";
             case 501: return "Not Implemented";
