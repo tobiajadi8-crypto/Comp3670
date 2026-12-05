@@ -11,17 +11,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * An HTTP response. The body comes from an InputStream so large files are
- * streamed from disk in small blocks instead of loaded into memory.
- *
- * Two ways to frame the body:
- *  - Fixed length: "Content-Length: N", then exactly N bytes.
- *  - Chunked:      "Transfer-Encoding: chunked", then a series of
- *                  <hex size>\r\n<data>\r\n blocks ending with 0\r\n\r\n.
- *                  Used when the length isn't known up front (dynamic content),
- *                  or for large files when chunking is enabled in the config.
- */
+/** Writes HTTP responses with fixed-length or chunked bodies. */
 public class HttpResponse {
 
     public static final String SERVER_NAME = "JavaSocketServer/1.0";
@@ -87,7 +77,7 @@ public class HttpResponse {
      * @param headOnly   true for HEAD requests: send headers only, no body
      * @param keepAlive  whether the connection stays open after this response
      */
-    public void writeTo(OutputStream out, String httpVersion, boolean headOnly, boolean keepAlive)
+    public long writeTo(OutputStream out, String httpVersion, boolean headOnly, boolean keepAlive)
             throws IOException {
         boolean canChunk = "HTTP/1.1".equals(httpVersion);
         boolean useChunked = body != null && (chunked || contentLength < 0) && canChunk;
@@ -118,12 +108,13 @@ public class HttpResponse {
         head.append("\r\n");
         out.write(head.toString().getBytes(StandardCharsets.ISO_8859_1));
 
+        long bytesSent = 0;
         try {
             if (body != null && !headOnly) {
                 if (useChunked) {
-                    writeChunked(out);
+                    bytesSent = writeChunked(out);
                 } else {
-                    copy(body, out);
+                    bytesSent = copy(body, out);
                 }
             }
         } finally {
@@ -132,25 +123,32 @@ public class HttpResponse {
             }
         }
         out.flush();
+        return bytesSent;
     }
 
-    private void writeChunked(OutputStream out) throws IOException {
+    private long writeChunked(OutputStream out) throws IOException {
         byte[] buf = new byte[CHUNK_SIZE];
         int n;
+        long total = 0;
         while ((n = body.read(buf)) > 0) {
+            total += n;
             out.write((Integer.toHexString(n) + "\r\n").getBytes(StandardCharsets.ISO_8859_1));
             out.write(buf, 0, n);
             out.write("\r\n".getBytes(StandardCharsets.ISO_8859_1));
         }
         out.write("0\r\n\r\n".getBytes(StandardCharsets.ISO_8859_1)); // last chunk + end of trailers
+        return total;
     }
 
-    private static void copy(InputStream in, OutputStream out) throws IOException {
+    private static long copy(InputStream in, OutputStream out) throws IOException {
         byte[] buf = new byte[CHUNK_SIZE];
         int n;
+        long total = 0;
         while ((n = in.read(buf)) > 0) {
             out.write(buf, 0, n);
+            total += n;
         }
+        return total;
     }
 
     /** True if this response says the connection should close (lets keep-alive code check). */
@@ -161,7 +159,12 @@ public class HttpResponse {
     public static String reasonPhrase(int status) {
         switch (status) {
             case 200: return "OK";
+<<<<<<< HEAD
             case 201: return "Created";
+=======
+            case 206: return "Partial Content";
+            case 416: return "Range Not Satisfiable";
+>>>>>>> origin/main
             case 204: return "No Content";
             case 301: return "Moved Permanently";
             case 304: return "Not Modified";

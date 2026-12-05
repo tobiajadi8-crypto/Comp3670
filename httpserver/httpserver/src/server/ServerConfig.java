@@ -8,17 +8,7 @@ import java.nio.file.Paths;
 import java.util.Locale;
 import java.util.Properties;
 
-/**
- * Loads server settings from a .properties file.
- *
- * Example server.properties:
- *   port=8080
- *   document_root=./www
- *   chunked_threshold_bytes=1048576   (optional, -1 = off)
- *
- * Missing keys fall back to sensible defaults, so the server still starts
- * if the config file only sets some of them.
- */
+/** Loads server settings from a properties file. */
 public class ServerConfig {
 
     public static final int DEFAULT_PORT = 8080;
@@ -27,7 +17,6 @@ public class ServerConfig {
     private final int port;
     private final Path documentRoot;
     private final long chunkedThreshold;
-    /** Every key from the file, read through the getters below. */
     private final Properties props;
 
     /**
@@ -101,8 +90,6 @@ public class ServerConfig {
         }
     }
 
-    // ---- Shared helpers: use these when adding your own settings ----
-
     public String getString(String key, String def) {
         return props.getProperty(key, def).trim();
     }
@@ -128,8 +115,6 @@ public class ServerConfig {
         throw new IllegalArgumentException("Invalid " + key + " in config (true/false): " + raw);
     }
 
-    // ---- concurrency & persistent connections ----
-
     /** "pool" (fixed thread pool) or "per_connection" (a new thread for every connection). */
     public String getThreadingModel() {
         String model = getString("threading_model", "pool").toLowerCase(Locale.ROOT);
@@ -138,8 +123,6 @@ public class ServerConfig {
         }
         return model;
     }
-
-    /** Worker threads in pool mode. */
     public int getThreadPoolSize() {
         return getInt("thread_pool_size", 50, 1, 10_000);
     }
@@ -148,8 +131,6 @@ public class ServerConfig {
     public int getQueueSize() {
         return getInt("queue_size", 100, 0, 100_000);
     }
-
-    /** Switch for persistent connections. */
     public boolean isKeepAliveEnabled() {
         return getBoolean("keep_alive", true);
     }

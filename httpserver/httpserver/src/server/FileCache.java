@@ -10,22 +10,7 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.zip.GZIPOutputStream;
 
-/**
- * Server-side in-memory LRU (Least Recently Used) file cache with a size limit.
- *
- * - LRU order: a LinkedHashMap created with accessOrder=true moves an entry to the
- *   end every time it is read, so the FIRST entry is always the least recently used.
- *   When the cache is over its byte limit we remove entries from the front.
- * - Size limit is in bytes (not number of entries), because one video and one
- *   tiny CSS file use very different amounts of memory.
- * - Invalidation: on every lookup we check the file's last-modified time and size
- *   on disk. If either changed, the old entry is dropped and the file is read again.
- * - Thread safety: many worker threads (from the thread pool) call get() at the same
- *   time. The map is only touched inside synchronized blocks. The slow part
- *   (reading the file from disk) happens OUTSIDE the lock so other threads aren't blocked.
- * - When the cache is disabled, every get() reads the file from disk again.
- *   That's the "cache off" baseline for the performance tests.
- */
+/** Stores recently used files in a size-limited cache. */
 public class FileCache {
 
     private final CacheConfig config;
@@ -122,8 +107,6 @@ public class FileCache {
         }
         return bos.toByteArray();
     }
-
-    // ---- statistics ---------------------------------------------------------
 
     public long hits() { return hits.get(); }
     public long misses() { return misses.get(); }
