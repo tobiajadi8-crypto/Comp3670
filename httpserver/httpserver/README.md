@@ -120,3 +120,35 @@ Pages: `/` home, `/services.html`, `/about.html` (video), `/book.html` (book + t
 Try tracking code `AC100001`.
 The original test files (`css/style.css`, `js/app.js`, `img/logo.png`, `media/big.mp4`, `docs/`,
 `.env`, `escape_link`) are still there for `tests/run_tests.sh` and `tests/cache_tests.sh`.
+
+## Performance testing
+
+[`perf/`](perf/) contains the Java load generator, the benchmark runner, and the scripts for plotting and packet capture. Each simulated client sends a request, reads the full response body, and then sends its next request.
+
+| Experiment | What varies | Concurrent clients |
+| --- | --- | --- |
+| Concurrency | Client count with a 50-worker pool, cache enabled, and a new TCP connection per request | 10, 50, 100, 500 |
+| File cache | Cache enabled or disabled with the same 50-worker pool and a new connection per request | 10, 50, 100, 500 |
+| Keep-alive | Connection reuse or a new TCP connection per request, with the cache enabled and a 50-worker pool | 10, 50 |
+| Threading | Fixed pools of 10, 50, and 100 workers compared with thread-per-connection, using a new connection per request | 10, 50, 100, 500 |
+
+The runner starts a local server for each trial. It serves the same 64 KiB file over HTTP/1.1, warms up for two seconds, and measures for four seconds. The full matrix runs 22 configurations three times each. The fixed-pool trials use 500 waiting slots. The shipped server settings use 50 workers and 100 waiting slots.
+
+Run these commands from this directory with Java 11 or newer and Python 3. The report's full benchmark matrix ran on Linux loopback. The plotting script requires Matplotlib.
+
+```bash
+python3 perf/run_benchmarks.py --out results/benchmark-trials.csv
+python3 perf/plot_benchmarks.py results/benchmark-trials.csv --out results/graphs
+```
+
+The CSV records successful responses per second, client-side latency percentiles, and failures. The graphs show the median and range across trials. At 500 clients, the 10-worker pool delivered a median of about 14,988 successful responses per second in the report's one-connection-per-request test. Thread-per-connection delivered about 2,862 under the same workload.
+
+### Wireshark demo
+
+Use `dumpcap -D` to find the loopback interface and replace `lo` below if your interface has a different name. The script starts a local server and captures only the demo port on that interface.
+
+```bash
+python3 perf/capture_demo.py --interface lo --out results/live-demo.pcapng
+```
+
+Open the capture in Wireshark. If needed, use **Analyze → Decode As** to decode TCP port `18080` as HTTP. The first two GETs share one TCP stream. The first returns `200 OK` with an `ETag`. The second sends that tag in `If-None-Match` and receives a bodyless `304 Not Modified`. The two `Connection: close` requests appear on separate TCP streams.
